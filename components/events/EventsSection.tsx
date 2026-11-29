@@ -12,6 +12,10 @@ import {
 } from "lucide-react";
 
 import {
+  BLINDADO_EVENT_PATH,
+  blindadoEventMeta,
+} from "@/lib/event-bitcoin-blindado";
+import {
   EVENT_PATH,
   eventMeta,
 } from "@/lib/event-bitcoin-pratica";
@@ -96,6 +100,7 @@ export function EventsSection() {
         </motion.div>
 
         <DefiEventCard className="mt-10" />
+        <BlindadoEventCard className="mt-6" />
 
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
           {catalogEvents.map((event, index) => (
@@ -313,6 +318,87 @@ export function DefiEventCard({
               ? "mt-8 inline-flex items-center justify-center gap-2 self-start rounded-full bg-accent px-7 py-3.5 text-sm font-bold text-accent-ink shadow-[0_12px_32px_-10px_rgba(255,241,0,0.45)] transition hover:gap-3 hover:brightness-95"
               : "mt-8 inline-flex items-center justify-center gap-2 self-start rounded-full bg-[#3ecfbe] px-7 py-3.5 text-sm font-bold text-[#061018] shadow-[0_12px_32px_-10px_rgba(62,207,190,0.45)] transition hover:gap-3 hover:brightness-95"
           }
+        >
+          Entrar na lista de espera
+          <ArrowRight size={17} />
+        </Link>
+      </div>
+    </motion.article>
+  );
+}
+
+export function BlindadoEventCard({ className = "" }: { className?: string }) {
+  const reduce = useReducedMotion();
+  const accent = "#E67E22";
+
+  return (
+    <motion.article
+      initial={reduce ? false : { opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.6 }}
+      className={`group grid overflow-hidden rounded-[2rem] border border-[#E67E22]/35 bg-[#120904] shadow-[0_0_0_1px_rgba(230,126,34,0.08),0_40px_80px_-40px_rgba(230,126,34,0.28)] lg:grid-cols-[1.15fr_1fr] ${className}`}
+    >
+      <Link
+        href={BLINDADO_EVENT_PATH}
+        className="relative flex min-h-[220px] items-end overflow-hidden"
+        aria-label={`Ver página do ${blindadoEventMeta.title}`}
+      >
+        <Image
+          src="/images/events/banners/soberania.jpg"
+          alt=""
+          fill
+          sizes="(max-width: 1024px) 100vw, 55vw"
+          className="object-cover transition duration-700 group-hover:scale-[1.03]"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(18,9,4,0.15),rgba(18,9,4,0.88))]" />
+        <div className="absolute inset-0 opacity-35 [background-image:linear-gradient(rgba(230,126,34,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(230,126,34,0.1)_1px,transparent_1px)] [background-size:36px_36px]" />
+        <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full border border-[#E67E22]/45 bg-black/45 px-3.5 py-1.5 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-[#E67E22] backdrop-blur-md md:left-6 md:top-6">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#E67E22] opacity-60 motion-reduce:animate-none" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#E67E22]" />
+          </span>
+          Lista de espera
+        </span>
+        <div className="relative z-10 p-6 md:p-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E67E22]">
+            {blindadoEventMeta.partners}
+          </p>
+          <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/75">
+            Imersão presencial em São Paulo. Cadastro gratuito, sem compromisso.
+          </p>
+        </div>
+      </Link>
+
+      <div className="flex flex-col justify-center p-6 md:p-10">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E67E22]">
+          Novo evento
+        </p>
+        <h3 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white md:text-3xl lg:text-4xl">
+          {blindadoEventMeta.title}
+        </h3>
+        <p className="mt-4 text-sm leading-relaxed text-white/70 md:text-base">
+          {blindadoEventMeta.headline}
+        </p>
+
+        <ul className="mt-6 space-y-2.5">
+          <li className="flex items-center gap-2.5 text-sm text-white/85">
+            <MapPin size={16} className="shrink-0" style={{ color: accent }} />
+            {blindadoEventMeta.location}
+          </li>
+          <li className="flex items-center gap-2.5 text-sm text-white/85">
+            <CalendarDays size={16} className="shrink-0" style={{ color: accent }} />
+            {blindadoEventMeta.dateLabel}
+          </li>
+          <li className="flex items-center gap-2.5 text-sm text-white/85">
+            <MonitorPlay size={16} className="shrink-0" style={{ color: accent }} />
+            {blindadoEventMeta.format}
+          </li>
+        </ul>
+
+        <Link
+          href={BLINDADO_EVENT_PATH}
+          className="mt-8 inline-flex items-center justify-center gap-2 self-start rounded-full bg-[#E67E22] px-7 py-3.5 text-sm font-bold text-[#120904] shadow-[0_12px_32px_-10px_rgba(230,126,34,0.45)] transition hover:gap-3 hover:brightness-95"
         >
           Entrar na lista de espera
           <ArrowRight size={17} />

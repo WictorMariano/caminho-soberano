@@ -1,3 +1,4 @@
+import { BLINDADO_EVENT_PATH } from "@/lib/event-bitcoin-blindado";
 import { EVENT_PATH } from "@/lib/event-bitcoin-pratica";
 import { DEFI_EVENT_PATH } from "@/lib/event-defi-soberano";
 
@@ -32,6 +33,7 @@ export const sitePages = [
   { href: "/workshop-pne", label: "Workshop PNE" },
   { href: EVENT_PATH, label: "Dominando o Bitcoin" },
   { href: DEFI_EVENT_PATH, label: "DeFi Soberano" },
+  { href: BLINDADO_EVENT_PATH, label: "Bitcoin Blindado" },
   { href: "/eventos/programa-nova-economia", label: "Programa Nova Economia" },
   { href: "/membros/login", label: "Área de membros" },
   { href: "/faq", label: "FAQ" },

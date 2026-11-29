@@ -13,6 +13,7 @@ import {
 
 import { EventosHero } from "@/components/events/EventosHero";
 import {
+  BlindadoEventCard,
   DefiEventCard,
   WorkshopPneEventCard,
 } from "@/components/events/EventsSection";
@@ -88,6 +89,7 @@ export default function EventosPage() {
       >
         <div className="mx-auto max-w-6xl space-y-6 px-5 md:px-8">
           <DefiEventCard className="mt-8" />
+          <BlindadoEventCard />
 
           <Link
             href={EVENT_PATH}

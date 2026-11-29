@@ -23,11 +23,11 @@ export function DefiBenefits() {
   return (
     <section id="experiencia" className="relative overflow-hidden bg-background py-20 md:py-28">
       <div
-        className="pointer-events-none absolute -left-[4%] top-[30%] h-80 w-80 rounded-full bg-[rgba(62,207,190,0.12)] blur-[60px]"
+        className="pointer-events-none absolute -left-[4%] top-[30%] h-80 w-80 rounded-full bg-accent/12 blur-[60px]"
         aria-hidden
       />
       <div
-        className="pointer-events-none absolute -right-[5%] top-[20%] h-96 w-96 rounded-full bg-[rgba(62,207,190,0.14)] blur-[60px]"
+        className="pointer-events-none absolute -right-[5%] top-[20%] h-96 w-96 rounded-full bg-accent/14 blur-[60px]"
         aria-hidden
       />
 
