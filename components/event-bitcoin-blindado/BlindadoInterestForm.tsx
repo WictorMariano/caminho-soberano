@@ -2,18 +2,16 @@
 
 import { useActionState } from "react";
 
-import { submitBlindadoWaitlist } from "@/app/eventos/bitcoin-blindado/actions";
+import { submitBlindadoInterest } from "@/app/eventos/bitcoin-blindado/actions";
 import {
   HoneypotField,
   SignupError,
   SignupSuccess,
 } from "@/components/waitlist/SignupFeedback";
 import {
-  blindadoAvailability,
   blindadoEventMeta,
-  blindadoInterests,
-  blindadoLevels,
-  blindadoMentorshipInterest,
+  blindadoTicketOptions,
+  blindadoWhatsAppHref,
 } from "@/lib/event-bitcoin-blindado";
 import { brazilianStates } from "@/lib/waitlist";
 import { initialSignupState } from "@/lib/waitlist-form";
@@ -22,18 +20,28 @@ const fieldClass =
   "mt-2 w-full rounded-xl border border-white/12 bg-[#1c1008] px-3.5 py-3 text-base text-white outline-none transition placeholder:text-white/35 focus:border-accent focus:ring-2 focus:ring-accent/20";
 const labelClass = "block text-xs font-medium text-white/70";
 
-export function BlindadoWaitlistForm() {
+export function BlindadoInterestForm() {
   const [state, formAction, pending] = useActionState(
-    submitBlindadoWaitlist,
+    submitBlindadoInterest,
     initialSignupState,
   );
 
   if (state.status === "success") {
     return (
-      <SignupSuccess
-        title={`Recebido, ${state.firstName}.`}
-        text="Você entrou na lista de espera do Bitcoin Blindado. Avisaremos quando data, local e condições forem definidos."
-      />
+      <div className="space-y-5">
+        <SignupSuccess
+          title={`Recebido, ${state.firstName}.`}
+          text="Recebemos seu interesse no Bitcoin Blindado. Em breve a organização confirma os próximos passos."
+        />
+        <a
+          href={blindadoWhatsAppHref()}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex w-full items-center justify-center rounded-full bg-accent px-6 py-3.5 text-sm font-bold text-accent-ink transition hover:brightness-105"
+        >
+          Continuar no WhatsApp
+        </a>
+      </div>
     );
   }
 
@@ -103,77 +111,19 @@ export function BlindadoWaitlistForm() {
           </select>
         </label>
       </div>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <label className={labelClass}>
-          Nível em Bitcoin
-          <select name="defiLevel" required defaultValue="" className={fieldClass}>
-            <option value="" disabled>
-              Selecione
+      <label className={labelClass}>
+        Preferência de ingresso
+        <select name="ticketInterest" required defaultValue="" className={fieldClass}>
+          <option value="" disabled>
+            Selecione
+          </option>
+          {blindadoTicketOptions.map((item) => (
+            <option key={item.value} value={item.value}>
+              {item.label}
             </option>
-            {blindadoLevels.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={labelClass}>
-          Principal interesse
-          <select
-            name="mainInterest"
-            required
-            defaultValue=""
-            className={fieldClass}
-          >
-            <option value="" disabled>
-              Selecione
-            </option>
-            {blindadoInterests.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <label className={labelClass}>
-          Pode ir a São Paulo?
-          <select
-            name="spAvailability"
-            required
-            defaultValue=""
-            className={fieldClass}
-          >
-            <option value="" disabled>
-              Selecione
-            </option>
-            {blindadoAvailability.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={labelClass}>
-          Interesse em mentoria futura?
-          <select
-            name="mentorshipInterest"
-            required
-            defaultValue=""
-            className={fieldClass}
-          >
-            <option value="" disabled>
-              Selecione
-            </option>
-            {blindadoMentorshipInterest.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+          ))}
+        </select>
+      </label>
 
       <label className="flex items-start gap-3 text-sm text-white/70">
         <input
@@ -183,8 +133,7 @@ export function BlindadoWaitlistForm() {
           className="mt-1 rounded border-white/20 bg-transparent text-accent"
         />
         <span>
-          Autorizo o Caminho Soberano a me contatar sobre a lista de espera do{" "}
-          {blindadoEventMeta.title}.
+          Autorizo o Caminho Soberano a me contatar sobre o {blindadoEventMeta.title}.
         </span>
       </label>
       <label className="flex items-start gap-3 text-sm text-white/55">

@@ -5,21 +5,35 @@ import { motion } from "framer-motion";
 
 import { defiThemes } from "@/lib/event-defi-soberano";
 
-export function DefiThemes() {
+type ThemeItem = {
+  title: string;
+  text: string;
+  image: string;
+};
+
+export function DefiThemes({
+  items = defiThemes,
+  title = "Temas e experiência",
+  subtitle = "Um dia presencial para unir fundamentos, método e operação guiada.",
+}: {
+  items?: readonly ThemeItem[];
+  title?: string;
+  subtitle?: string;
+}) {
   return (
-    <section className="relative border-t border-white/8 bg-[#08141c] py-20 md:py-28">
+    <section className="relative border-t border-white/8 bg-surface py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
-            Temas e experiência
+            {title}
           </h2>
           <p className="mt-4 text-base leading-relaxed text-white/65 md:text-lg">
-            Um dia presencial para unir fundamentos, método e operação guiada.
+            {subtitle}
           </p>
         </div>
 
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {defiThemes.map((item, index) => (
+          {items.map((item, index) => (
             <motion.article
               key={item.title}
               initial={{ opacity: 0, y: 18 }}

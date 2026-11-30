@@ -11,8 +11,9 @@ import {
   Users,
 } from "lucide-react";
 
-import { BlindadoWaitlistForm } from "@/components/event-bitcoin-blindado/BlindadoWaitlistForm";
-import { DefiAgendaScroll } from "@/components/event-defi-soberano/DefiAgendaScroll";
+import { BlindadoAgenda } from "@/components/event-bitcoin-blindado/BlindadoAgenda";
+import { BlindadoInterestForm } from "@/components/event-bitcoin-blindado/BlindadoInterestForm";
+import { BlindadoPricing } from "@/components/event-bitcoin-blindado/BlindadoPricing";
 import { DefiAudience } from "@/components/event-defi-soberano/DefiAudience";
 import { DefiBenefits } from "@/components/event-defi-soberano/DefiBenefits";
 import { DefiGallery } from "@/components/event-defi-soberano/DefiGallery";
@@ -21,9 +22,13 @@ import { DefiHosts } from "@/components/event-defi-soberano/DefiHosts";
 import { DefiThemes } from "@/components/event-defi-soberano/DefiThemes";
 import { SiteFooter } from "@/components/SiteFooter";
 import {
+  blindadoAudiences,
+  blindadoBenefits,
   blindadoEventMeta,
   blindadoFaqs,
   blindadoHosts,
+  blindadoThemes,
+  blindadoWhatsAppHref,
 } from "@/lib/event-bitcoin-blindado";
 
 export function BitcoinBlindadoEventPage() {
@@ -91,12 +96,22 @@ export function BitcoinBlindadoEventPage() {
                 </span>
               </div>
 
-              <a
-                href="#lista"
-                className="mt-8 inline-flex w-fit items-center justify-center rounded-full bg-accent px-7 py-3.5 text-base font-bold text-accent-ink transition hover:brightness-105"
-              >
-                {blindadoEventMeta.cta}
-              </a>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a
+                  href="#ingressos"
+                  className="inline-flex w-fit items-center justify-center rounded-full bg-accent px-7 py-3.5 text-base font-bold text-accent-ink transition hover:brightness-105"
+                >
+                  {blindadoEventMeta.cta}
+                </a>
+                <a
+                  href={blindadoWhatsAppHref()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-fit items-center justify-center rounded-full border border-white/15 bg-white/[0.04] px-7 py-3.5 text-base font-semibold text-white transition hover:border-accent/40 hover:text-accent"
+                >
+                  Falar no WhatsApp
+                </a>
+              </div>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-white/45">
                 {blindadoEventMeta.notice}
               </p>
@@ -121,24 +136,25 @@ export function BitcoinBlindadoEventPage() {
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:px-8 md:py-28 lg:grid-cols-[1.05fr_0.95fr]">
             <div>
               <p className="text-sm font-semibold text-[#c2410c]">
-                Lista de espera aberta
+                Circuito 2027 · São Paulo
               </p>
-              <h2 className="mt-3 max-w-[12em] text-balance text-3xl font-bold tracking-tight md:text-5xl">
-                Blindar patrimônio com método, não com impulso
+              <h2 className="mt-3 max-w-[14em] text-balance text-3xl font-bold tracking-tight md:text-5xl">
+                Dois dias presenciais de soberania financeira digital
               </h2>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-[#1a0c02]/75 md:text-lg">
-                A imersão une fundamentos, proteção e prática guiada. Você entra
-                na lista agora; data, local e condições comerciais vêm depois.
+                No sábado, autocustódia, carteiras e privacidade. No domingo,
+                DeFi, crédito e estratégias avançadas. Você escolhe um ou dois
+                dias — e pode somar o networking opcional no sábado à noite.
               </p>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-[#1a0c02]/75 md:text-lg">
-                Não é promessa de lucro. É educação operacional para quem quer
-                decidir com soberania.
+                Material informativo e educacional. Não constitui recomendação
+                individual de investimento nem promessa de rentabilidade.
               </p>
               <a
-                href="#lista"
+                href="#ingressos"
                 className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#1a0c02] px-7 py-3.5 text-sm font-bold text-[#f7931a] transition hover:brightness-110"
               >
-                Entrar na lista <ArrowRight size={16} />
+                Ver investimento <ArrowRight size={16} />
               </a>
             </div>
             <div className="relative mx-auto w-full max-w-md">
@@ -146,7 +162,7 @@ export function BitcoinBlindadoEventPage() {
                 <div className="relative aspect-[4/5]">
                   <Image
                     src="/images/gallery/gallery-09.jpg"
-                    alt="Participantes em imersão presencial"
+                    alt="Participantes em workshop presencial"
                     fill
                     sizes="(max-width: 768px) 90vw, 420px"
                     className="object-cover"
@@ -157,17 +173,26 @@ export function BitcoinBlindadoEventPage() {
           </div>
         </section>
 
-        <DefiAudience />
-        <DefiBenefits />
+        <DefiAudience items={blindadoAudiences} />
+        <DefiBenefits
+          items={blindadoBenefits}
+          title="O que você desenvolve nestes dois dias"
+          subtitle="Do controle dos ativos digitais às estratégias DeFi — com prática orientada e sem prometer rendimento."
+        />
         <DefiGallery />
-        <DefiThemes />
-        <DefiAgendaScroll />
+        <DefiThemes
+          items={blindadoThemes}
+          title="Temas do workshop"
+          subtitle="Fundamentos no sábado, aplicações e estratégias no domingo."
+        />
+        <BlindadoAgenda />
         <DefiHosts
           hosts={blindadoHosts}
-          subtitle="A imersão une proteção em Bitcoin e a rede do Caminho Soberano."
+          subtitle="Workshop com Elídio Segundo e a rede do Caminho Soberano."
         />
+        <BlindadoPricing />
 
-        <section id="lista" className="relative overflow-hidden py-16 md:py-24">
+        <section id="garantir-vaga" className="relative overflow-hidden py-16 md:py-24">
           <Image
             src="/images/gallery/gallery-13.jpg"
             alt=""
@@ -179,18 +204,26 @@ export function BitcoinBlindadoEventPage() {
           <div className="relative mx-auto grid max-w-6xl gap-10 px-5 md:grid-cols-[0.9fr_1.1fr] md:gap-14 md:px-8">
             <div className="flex flex-col justify-center">
               <h2 className="text-3xl font-bold tracking-tight text-white md:text-5xl">
-                Entre na lista de espera
+                Garantir vaga
               </h2>
               <p className="mt-4 text-base leading-relaxed text-white/70 md:text-lg">
-                Conte quem você é e o que busca. Usamos isso para decidir data,
-                local e o formato certo do lançamento.
+                Deixe seus dados e a preferência de ingresso. A organização
+                confirma próximos passos pelo WhatsApp.
               </p>
               <p className="mt-5 text-sm leading-relaxed text-white/50">
                 {blindadoEventMeta.notice}
               </p>
+              <a
+                href={blindadoWhatsAppHref()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-8 inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-6 py-3 text-sm font-semibold text-white transition hover:border-accent/40 hover:text-accent"
+              >
+                Preferir WhatsApp agora <ArrowRight size={15} />
+              </a>
             </div>
             <div className="rounded-[1.75rem] border border-white/10 bg-[#120904]/92 p-5 backdrop-blur-md md:p-8">
-              <BlindadoWaitlistForm />
+              <BlindadoInterestForm />
             </div>
           </div>
         </section>
@@ -238,15 +271,16 @@ export function BitcoinBlindadoEventPage() {
               <div className="ocean-glow-panel__line" aria-hidden />
               <div className="relative z-10 flex min-h-[440px] max-w-xl flex-col justify-center px-7 py-12 sm:px-10 md:min-h-[500px] md:px-14 md:py-16">
                 <h2 className="max-w-[12em] text-balance text-3xl font-bold tracking-tight text-white md:text-5xl">
-                  Comece pela lista
+                  Garanta sua vaga
                 </h2>
                 <p className="mt-6 text-base leading-relaxed text-white/80 md:text-lg">
-                  Blindar patrimônio exige método e consciência de risco. Se
-                  isso faz sentido para você, entre na lista e seja avisado
-                  quando a imersão abrir.
+                  São Paulo, 30 e 31 de janeiro de 2027. Escolha 1 ou 2 dias e
+                  fale com a organização para confirmar sua participação.
                 </p>
                 <a
-                  href="#lista"
+                  href={blindadoWhatsAppHref("Workshop — 2 dias")}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-accent px-8 py-3.5 text-sm font-semibold text-accent-ink transition hover:brightness-95"
                 >
                   {blindadoEventMeta.cta}
@@ -260,10 +294,11 @@ export function BitcoinBlindadoEventPage() {
               <div>
                 <h2 className="text-base font-semibold text-amber-50">Aviso de riscos</h2>
                 <p className="mt-2 text-sm leading-relaxed text-amber-50/75">
-                  Bitcoin e ativos digitais envolvem riscos, inclusive perda de
-                  capital. Esta página é educacional e não promete rendimento,
-                  lucro, ausência de riscos ou resultados financeiros. Entrar na
-                  lista não garante vaga. Consulte também nossa{" "}
+                  Material informativo e educacional. Não constitui recomendação
+                  individual de investimento nem promessa de rentabilidade.
+                  Operações com criptoativos e DeFi envolvem risco de perda,
+                  inclusive integral. Programação sujeita à validação de Elídio
+                  Segundo. Consulte também nossa{" "}
                   <Link href="/politica-de-privacidade" className="underline hover:text-white">
                     política de privacidade
                   </Link>

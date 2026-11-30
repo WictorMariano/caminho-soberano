@@ -12,7 +12,7 @@ import { motion } from "framer-motion";
 
 import { defiAudiences } from "@/lib/event-defi-soberano";
 
-const icons: Record<(typeof defiAudiences)[number]["icon"], LucideIcon> = {
+const icons: Record<string, LucideIcon> = {
   compass: Compass,
   chart: ChartNoAxesCombined,
   briefcase: Briefcase,
@@ -20,14 +20,13 @@ const icons: Record<(typeof defiAudiences)[number]["icon"], LucideIcon> = {
   unlock: Unlock,
 };
 
-function AudienceChip({
-  label,
-  icon,
-}: {
+type AudienceItem = {
   label: string;
-  icon: (typeof defiAudiences)[number]["icon"];
-}) {
-  const Icon = icons[icon];
+  icon: keyof typeof icons | string;
+};
+
+function AudienceChip({ label, icon }: AudienceItem) {
+  const Icon = icons[icon] ?? Compass;
   return (
     <div className="audience-card flex shrink-0 items-center gap-3 rounded-2xl border border-accent/25 px-3.5 py-3 shadow-[0_10px_30px_-18px_rgba(0,0,0,0.8)]">
       <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-elevated text-accent">
@@ -40,8 +39,12 @@ function AudienceChip({
   );
 }
 
-export function DefiAudience() {
-  const loop = [...defiAudiences, ...defiAudiences, ...defiAudiences];
+export function DefiAudience({
+  items = defiAudiences,
+}: {
+  items?: readonly AudienceItem[];
+}) {
+  const loop = [...items, ...items, ...items];
 
   return (
     <section id="para-quem" className="overflow-hidden bg-background py-16 md:py-20">

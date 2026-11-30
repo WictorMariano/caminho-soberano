@@ -12,14 +12,30 @@ import { motion } from "framer-motion";
 
 import { defiBenefits } from "@/lib/event-defi-soberano";
 
-const icons: Record<(typeof defiBenefits)[number]["icon"], LucideIcon> = {
+const icons: Record<string, LucideIcon> = {
   book: BookOpen,
   layers: Layers,
   wrench: Wrench,
   network: Network,
 };
 
-export function DefiBenefits() {
+type BenefitItem = {
+  title: string;
+  description: string;
+  icon: string;
+  image: string;
+  tags: readonly string[];
+};
+
+export function DefiBenefits({
+  items = defiBenefits,
+  title = "O que você vive nesta imersão",
+  subtitle = "Fundamentos, método, prática guiada e conexões — sem prometer rendimento ou resultado financeiro.",
+}: {
+  items?: readonly BenefitItem[];
+  title?: string;
+  subtitle?: string;
+}) {
   return (
     <section id="experiencia" className="relative overflow-hidden bg-background py-20 md:py-28">
       <div
@@ -40,17 +56,16 @@ export function DefiBenefits() {
           className="mx-auto max-w-2xl text-center"
         >
           <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
-            O que você vive nesta imersão
+            {title}
           </h2>
           <p className="mt-4 text-base leading-relaxed text-white/70 md:text-lg">
-            Fundamentos, método, prática guiada e conexões — sem prometer
-            rendimento ou resultado financeiro.
+            {subtitle}
           </p>
         </motion.div>
 
         <div className="mt-12 grid gap-5 md:grid-cols-2 md:gap-6">
-          {defiBenefits.map((item, index) => {
-            const Icon = icons[item.icon];
+          {items.map((item, index) => {
+            const Icon = icons[item.icon] ?? BookOpen;
             return (
               <motion.article
                 key={item.title}

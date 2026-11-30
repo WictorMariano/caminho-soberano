@@ -358,21 +358,21 @@ export function BlindadoEventCard({ className = "" }: { className?: string }) {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#E67E22] opacity-60 motion-reduce:animate-none" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-[#E67E22]" />
           </span>
-          Lista de espera
+          Workshop
         </span>
         <div className="relative z-10 p-6 md:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E67E22]">
             {blindadoEventMeta.partners}
           </p>
           <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/75">
-            Imersão presencial em São Paulo. Cadastro gratuito, sem compromisso.
+            São Paulo · 30 e 31 de janeiro de 2027. Escolha 1 ou 2 dias.
           </p>
         </div>
       </Link>
 
       <div className="flex flex-col justify-center p-6 md:p-10">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E67E22]">
-          Novo evento
+          Circuito 2027
         </p>
         <h3 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white md:text-3xl lg:text-4xl">
           {blindadoEventMeta.title}
@@ -388,7 +388,7 @@ export function BlindadoEventCard({ className = "" }: { className?: string }) {
           </li>
           <li className="flex items-center gap-2.5 text-sm text-white/85">
             <CalendarDays size={16} className="shrink-0" style={{ color: accent }} />
-            {blindadoEventMeta.dateLabel}
+            {blindadoEventMeta.dateShort}
           </li>
           <li className="flex items-center gap-2.5 text-sm text-white/85">
             <MonitorPlay size={16} className="shrink-0" style={{ color: accent }} />
@@ -400,7 +400,7 @@ export function BlindadoEventCard({ className = "" }: { className?: string }) {
           href={BLINDADO_EVENT_PATH}
           className="mt-8 inline-flex items-center justify-center gap-2 self-start rounded-full bg-[#E67E22] px-7 py-3.5 text-sm font-bold text-[#120904] shadow-[0_12px_32px_-10px_rgba(230,126,34,0.45)] transition hover:gap-3 hover:brightness-95"
         >
-          Entrar na lista de espera
+          Garantir vaga
           <ArrowRight size={17} />
         </Link>
       </div>
