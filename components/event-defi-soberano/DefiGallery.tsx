@@ -43,19 +43,24 @@ function Photo({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-export function DefiGallery() {
+export function DefiGallery({
+  title = "O clima dos encontros presenciais",
+  subtitle = "A mesma energia dos eventos do Caminho Soberano: conteúdo, prática e gente decidida a operar com soberania.",
+}: {
+  title?: string;
+  subtitle?: string;
+}) {
   return (
-    <section id="galeria" className="relative bg-[#061018]">
+    <section id="galeria" className="relative bg-background">
       <ContainerStagger className="relative z-10 mx-auto max-w-3xl px-5 pb-6 pt-16 text-center md:px-8 md:pt-20">
         <ContainerAnimated>
           <h2 className="mx-auto max-w-[14em] text-balance text-3xl font-bold tracking-tight md:text-4xl">
-            O clima dos encontros presenciais
+            {title}
           </h2>
         </ContainerAnimated>
         <ContainerAnimated>
           <p className="mx-auto mt-4 max-w-xl text-base text-white/65">
-            A mesma energia dos eventos do Caminho Soberano: conteúdo, prática e
-            gente decidida a operar com soberania.
+            {subtitle}
           </p>
         </ContainerAnimated>
       </ContainerStagger>
@@ -81,7 +86,7 @@ export function DefiGallery() {
           </GalleryContainer>
         </ContainerSticky>
       </ContainerScroll>
-      <div className="h-28 bg-[#061018] md:h-40" />
+      <div className="h-28 bg-background md:h-40" />
     </section>
   );
 }

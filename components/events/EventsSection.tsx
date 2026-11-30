@@ -365,14 +365,14 @@ export function BlindadoEventCard({ className = "" }: { className?: string }) {
             {blindadoEventMeta.partners}
           </p>
           <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/75">
-            São Paulo · 30 e 31 de janeiro de 2027. Escolha 1 ou 2 dias.
+            Workshop com Elídio Segundo · São Paulo · 30 e 31 de janeiro de 2027.
           </p>
         </div>
       </Link>
 
       <div className="flex flex-col justify-center p-6 md:p-10">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E67E22]">
-          Circuito 2027
+          Circuito 2027 · Elídio Segundo
         </p>
         <h3 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-white md:text-3xl lg:text-4xl">
           {blindadoEventMeta.title}

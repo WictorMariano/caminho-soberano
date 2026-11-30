@@ -21,15 +21,15 @@ export function BlindadoPricing() {
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-accent">
-            Investimento
+            Investimento · Circuito 2027
           </p>
           <h2 className="mt-3 text-3xl font-bold tracking-tight text-white md:text-4xl">
-            Escolha 1 dia, 2 dias ou some o networking
+            Escolha seu ingresso
           </h2>
           <p className="mt-4 text-base leading-relaxed text-white/65 md:text-lg">
-            Incluso no ingresso do workshop: {blindadoIncluded.join(", ")}.
-            Detalhes de entrega e modelo das hardwallets serão confirmados pela
-            organização.
+            Incluso no ingresso do workshop: {blindadoIncluded.join(", ").toLowerCase()}.
+            Detalhes de entrega, modelo das hardwallets e condições serão
+            confirmados pela organização.
           </p>
         </div>
 

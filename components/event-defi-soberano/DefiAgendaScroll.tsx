@@ -11,15 +11,34 @@ import {
 
 import { defiAgenda } from "@/lib/event-defi-soberano";
 
-const topTalks = defiAgenda.slice(0, 4);
-const bottomTalks = defiAgenda.slice(4);
+type AgendaTalk = {
+  id: string;
+  moment: string;
+  title: string;
+  text: string;
+};
 
-export function DefiAgendaScroll() {
+export function DefiAgendaScroll({
+  items = defiAgenda,
+  title = "Cronograma da imersão",
+  subtitle = "Rola pra baixo e acompanha o dia.",
+  cardEyebrow = "Um dia presencial",
+  cardText = "Do fundamento à operação, no ritmo do dia.",
+}: {
+  items?: readonly AgendaTalk[];
+  title?: string;
+  subtitle?: string;
+  cardEyebrow?: string;
+  cardText?: string;
+}) {
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"],
   });
+  const mid = Math.ceil(items.length / 2);
+  const topTalks = items.slice(0, mid);
+  const bottomTalks = items.slice(mid);
   const x = useTransform(scrollYProgress, [0, 1], ["0%", "-56%"]);
   const line = useTransform(scrollYProgress, [0.05, 0.88], ["4%", "100%"]);
 
@@ -27,7 +46,7 @@ export function DefiAgendaScroll() {
     <section
       ref={sectionRef}
       id="cronograma"
-      className="relative h-[155vh] bg-background text-white max-md:h-[200vh]"
+      className="relative h-[155vh] scroll-mt-24 bg-background text-white max-md:h-[200vh]"
     >
       <div className="sticky top-0 flex h-svh items-center overflow-hidden">
         <div
@@ -42,7 +61,7 @@ export function DefiAgendaScroll() {
           <div className="relative h-full w-[28vw] shrink-0 overflow-hidden rounded-[1.4vw] max-md:w-[78vw] max-md:rounded-3xl">
             <Image
               src="/images/gallery/gallery-13.jpg"
-              alt="Imersão presencial do Caminho Soberano"
+              alt="Workshop presencial do Caminho Soberano"
               width={900}
               height={1100}
               className="h-full w-full object-cover"
@@ -50,10 +69,10 @@ export function DefiAgendaScroll() {
             <div className="absolute inset-0 bg-gradient-to-t from-background/70 via-transparent to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 p-[1.4vw] max-md:p-5">
               <p className="text-[0.75vw] font-semibold uppercase tracking-[0.18em] text-accent max-md:text-[10px]">
-                Um dia presencial
+                {cardEyebrow}
               </p>
               <p className="mt-[0.35vw] max-w-[12em] text-[1.15vw] font-semibold leading-tight text-white max-md:mt-1 max-md:text-base">
-                Do fundamento à operação, no ritmo do dia.
+                {cardText}
               </p>
             </div>
           </div>
@@ -71,10 +90,10 @@ export function DefiAgendaScroll() {
             <div className="flex h-1/2 items-end pb-[1.2vw]">
               <div className="w-[15vw] shrink-0 max-md:w-[28vw]">
                 <h2 className="max-w-[9em] text-balance text-[2.1vw] font-semibold leading-[0.95] max-md:text-[6.5vw]">
-                  Cronograma da imersão
+                  {title}
                 </h2>
                 <p className="mt-[0.55vw] max-w-[14em] text-[0.85vw] leading-snug text-white/55 max-md:mt-2 max-md:text-xs">
-                  Rola pra baixo e acompanha o dia.
+                  {subtitle}
                 </p>
               </div>
               <div className="flex h-full items-end gap-[11vw]">
@@ -123,7 +142,7 @@ function ScheduleTalk({
   tickClassName,
   dotClassName,
 }: {
-  talk: (typeof defiAgenda)[number];
+  talk: AgendaTalk;
   progress: ReturnType<typeof useScroll>["scrollYProgress"];
   range: [number, number];
   className: string;

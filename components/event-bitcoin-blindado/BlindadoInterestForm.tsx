@@ -105,7 +105,7 @@ export function BlindadoInterestForm() {
             </option>
             {brazilianStates.map(([uf, name]) => (
               <option key={uf} value={uf}>
-                {uf} — {name}
+                {uf} · {name}
               </option>
             ))}
           </select>

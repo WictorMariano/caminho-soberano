@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
+import { EduContentStatus } from "@/components/admin/EduContentStatus";
 import { PageHeader } from "@/components/admin/AdminUi";
 import { requireAdmin } from "@/lib/admin/dal";
 import {
@@ -45,7 +47,7 @@ export default async function AdminEduPage({
     <div className="space-y-8">
       <PageHeader
         title="Edu"
-        description="Grade das escolas e o status de gravação das aulas. Esse status só aparece aqui, no admin."
+        description="Gerencie o conteúdo das aulas: cole o link do YouTube ou Vimeo, escreva a descrição e anexe materiais. Sem precisar de programação."
       />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
@@ -109,13 +111,15 @@ export default async function AdminEduPage({
       </p>
 
       <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#081a2e]">
-        <table className="w-full min-w-[860px] text-left text-sm">
+        <table className="w-full min-w-[980px] text-left text-sm">
           <thead>
             <tr className="border-b border-white/10 text-[11px] uppercase tracking-[0.1em] text-slate-400">
               <th className="px-4 py-3 font-semibold">Escola</th>
               <th className="px-4 py-3 font-semibold">Módulo</th>
               <th className="px-4 py-3 font-semibold">Conteúdo</th>
-              <th className="px-4 py-3 font-semibold">Status</th>
+              <th className="px-4 py-3 font-semibold">Gravação</th>
+              <th className="px-4 py-3 font-semibold">Publicação</th>
+              <th className="px-4 py-3 font-semibold">Ação</th>
             </tr>
           </thead>
           <tbody>
@@ -137,6 +141,21 @@ export default async function AdminEduPage({
                 </td>
                 <td className="px-4 py-3 align-top">
                   <StatusBadge status={row.lesson.status} />
+                </td>
+                <td className="px-4 py-3 align-top">
+                  <EduContentStatus
+                    schoolSlug={row.school.slug}
+                    moduleSlug={row.module.slug}
+                    lessonSlug={row.lesson.slug}
+                  />
+                </td>
+                <td className="px-4 py-3 align-top">
+                  <Link
+                    href={`/admin/edu/${row.school.slug}/${row.module.slug}/${row.lesson.slug}`}
+                    className="inline-flex rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-white hover:border-accent/40 hover:text-accent"
+                  >
+                    Editar
+                  </Link>
                 </td>
               </tr>
             ))}

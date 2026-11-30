@@ -11,23 +11,24 @@ import {
   Users,
 } from "lucide-react";
 
-import { BlindadoAgenda } from "@/components/event-bitcoin-blindado/BlindadoAgenda";
+import { BlindadoFormat } from "@/components/event-bitcoin-blindado/BlindadoFormat";
 import { BlindadoInterestForm } from "@/components/event-bitcoin-blindado/BlindadoInterestForm";
 import { BlindadoPricing } from "@/components/event-bitcoin-blindado/BlindadoPricing";
+import { DefiAgendaScroll } from "@/components/event-defi-soberano/DefiAgendaScroll";
 import { DefiAudience } from "@/components/event-defi-soberano/DefiAudience";
 import { DefiBenefits } from "@/components/event-defi-soberano/DefiBenefits";
 import { DefiGallery } from "@/components/event-defi-soberano/DefiGallery";
 import { DefiHeroMarquee } from "@/components/event-defi-soberano/DefiHeroMarquee";
 import { DefiHosts } from "@/components/event-defi-soberano/DefiHosts";
-import { DefiThemes } from "@/components/event-defi-soberano/DefiThemes";
 import { SiteFooter } from "@/components/SiteFooter";
 import {
+  blindadoAgenda,
   blindadoAudiences,
   blindadoBenefits,
   blindadoEventMeta,
   blindadoFaqs,
   blindadoHosts,
-  blindadoThemes,
+  blindadoNetworking,
   blindadoWhatsAppHref,
 } from "@/lib/event-bitcoin-blindado";
 
@@ -69,7 +70,7 @@ export function BitcoinBlindadoEventPage() {
               </Link>
 
               <p className="text-sm font-semibold text-accent">
-                {blindadoEventMeta.partners}
+                {blindadoEventMeta.workshopLabel}
               </p>
               <h1 className="mt-3 max-w-[11em] text-balance text-[2.2rem] font-extrabold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-[3.3rem]">
                 {blindadoEventMeta.title}
@@ -104,12 +105,10 @@ export function BitcoinBlindadoEventPage() {
                   {blindadoEventMeta.cta}
                 </a>
                 <a
-                  href={blindadoWhatsAppHref()}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="#cronograma"
                   className="inline-flex w-fit items-center justify-center rounded-full border border-white/15 bg-white/[0.04] px-7 py-3.5 text-base font-semibold text-white transition hover:border-accent/40 hover:text-accent"
                 >
-                  Falar no WhatsApp
+                  Ver programação
                 </a>
               </div>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-white/45">
@@ -136,39 +135,50 @@ export function BitcoinBlindadoEventPage() {
           <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:px-8 md:py-28 lg:grid-cols-[1.05fr_0.95fr]">
             <div>
               <p className="text-sm font-semibold text-[#c2410c]">
-                Circuito 2027 · São Paulo
+                Circuito 2027 em São Paulo
               </p>
               <h2 className="mt-3 max-w-[14em] text-balance text-3xl font-bold tracking-tight md:text-5xl">
-                Dois dias presenciais de soberania financeira digital
+                Dois dias para proteger e operar com mais consciência
               </h2>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-[#1a0c02]/75 md:text-lg">
-                No sábado, autocustódia, carteiras e privacidade. No domingo,
-                DeFi, crédito e estratégias avançadas. Você escolhe um ou dois
-                dias — e pode somar o networking opcional no sábado à noite.
+                No sábado: autocustódia, carteiras, privacidade e checklist de
+                segurança. No domingo: DeFi, empréstimos, alavancagem, opções e
+                estudos de caso com critérios de risco.
               </p>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-[#1a0c02]/75 md:text-lg">
-                Material informativo e educacional. Não constitui recomendação
-                individual de investimento nem promessa de rentabilidade.
+                Escolha um ou dois dias. Some o networking opcional no sábado à
+                noite. Conteúdo educacional, sem promessa de rentabilidade.
               </p>
-              <a
-                href="#ingressos"
-                className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#1a0c02] px-7 py-3.5 text-sm font-bold text-[#f7931a] transition hover:brightness-110"
-              >
-                Ver investimento <ArrowRight size={16} />
-              </a>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a
+                  href="#cronograma"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#1a0c02] px-7 py-3.5 text-sm font-bold text-[#f7931a] transition hover:brightness-110"
+                >
+                  Ver programação <ArrowRight size={16} />
+                </a>
+                <a
+                  href="#ingressos"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#1a0c02]/20 px-7 py-3.5 text-sm font-bold text-[#1a0c02] transition hover:border-[#1a0c02]/40"
+                >
+                  Ver investimento
+                </a>
+              </div>
             </div>
             <div className="relative mx-auto w-full max-w-md">
               <div className="overflow-hidden rounded-[2rem] border border-[#1a0c02]/10 bg-[#120904] shadow-[0_30px_60px_-30px_rgba(26,12,2,0.45)]">
                 <div className="relative aspect-[4/5]">
                   <Image
-                    src="/images/gallery/gallery-09.jpg"
-                    alt="Participantes em workshop presencial"
+                    src="/images/events/bitcoin-blindado/eligio-segundo.png"
+                    alt="Elídio Segundo"
                     fill
                     sizes="(max-width: 768px) 90vw, 420px"
-                    className="object-cover"
+                    className="object-cover object-top"
                   />
                 </div>
               </div>
+              <p className="mt-4 text-center text-sm font-medium text-[#1a0c02]/65">
+                Elídio Segundo · Especialista convidado
+              </p>
             </div>
           </div>
         </section>
@@ -176,19 +186,44 @@ export function BitcoinBlindadoEventPage() {
         <DefiAudience items={blindadoAudiences} />
         <DefiBenefits
           items={blindadoBenefits}
-          title="O que você desenvolve nestes dois dias"
-          subtitle="Do controle dos ativos digitais às estratégias DeFi — com prática orientada e sem prometer rendimento."
+          title="O que você leva destes dois dias"
+          subtitle="Controle seguro dos ativos digitais e aplicações DeFi com critério, em workshop presencial com Elídio Segundo."
         />
-        <DefiGallery />
-        <DefiThemes
-          items={blindadoThemes}
-          title="Temas do workshop"
-          subtitle="Fundamentos no sábado, aplicações e estratégias no domingo."
+        <BlindadoFormat />
+        <DefiAgendaScroll
+          items={blindadoAgenda}
+          title="Programação do workshop"
+          subtitle="Rola pra baixo e percorre sábado e domingo."
+          cardEyebrow="Bitcoin Blindado"
+          cardText="Dois dias presenciais com Elídio Segundo."
         />
-        <BlindadoAgenda />
+
+        <section className="border-t border-white/8 bg-background px-5 py-10 md:px-8">
+          <div className="mx-auto flex max-w-6xl flex-col gap-3 rounded-[1.5rem] border border-accent/25 bg-accent/5 px-5 py-5 md:flex-row md:items-center md:justify-between md:px-8">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-accent">
+                {blindadoNetworking.pricePrefix}
+              </p>
+              <h3 className="mt-1 text-xl font-bold text-white">
+                {blindadoNetworking.title}
+              </h3>
+              <p className="mt-2 max-w-2xl text-sm text-white/70">
+                {blindadoNetworking.text} {blindadoNetworking.note}
+              </p>
+            </div>
+            <p className="text-3xl font-extrabold text-accent">
+              {blindadoNetworking.price}
+            </p>
+          </div>
+        </section>
+
+        <DefiGallery
+          title="O clima dos encontros presenciais"
+          subtitle="A mesma energia dos workshops do Caminho Soberano: conteúdo aplicável, prática orientada e gente alinhada à soberania financeira."
+        />
         <DefiHosts
           hosts={blindadoHosts}
-          subtitle="Workshop com Elídio Segundo e a rede do Caminho Soberano."
+          subtitle="Workshop conduzido por Elídio Segundo, com realização do Caminho Soberano no Circuito 2027."
         />
         <BlindadoPricing />
 
@@ -204,11 +239,11 @@ export function BitcoinBlindadoEventPage() {
           <div className="relative mx-auto grid max-w-6xl gap-10 px-5 md:grid-cols-[0.9fr_1.1fr] md:gap-14 md:px-8">
             <div className="flex flex-col justify-center">
               <h2 className="text-3xl font-bold tracking-tight text-white md:text-5xl">
-                Garantir vaga
+                Reserve sua vaga
               </h2>
               <p className="mt-4 text-base leading-relaxed text-white/70 md:text-lg">
-                Deixe seus dados e a preferência de ingresso. A organização
-                confirma próximos passos pelo WhatsApp.
+                Informe seus dados e a preferência de ingresso. A organização
+                confirma os próximos passos pelo WhatsApp.
               </p>
               <p className="mt-5 text-sm leading-relaxed text-white/50">
                 {blindadoEventMeta.notice}
@@ -271,14 +306,14 @@ export function BitcoinBlindadoEventPage() {
               <div className="ocean-glow-panel__line" aria-hidden />
               <div className="relative z-10 flex min-h-[440px] max-w-xl flex-col justify-center px-7 py-12 sm:px-10 md:min-h-[500px] md:px-14 md:py-16">
                 <h2 className="max-w-[12em] text-balance text-3xl font-bold tracking-tight text-white md:text-5xl">
-                  Garanta sua vaga
+                  Pronto para o Bitcoin Blindado?
                 </h2>
                 <p className="mt-6 text-base leading-relaxed text-white/80 md:text-lg">
-                  São Paulo, 30 e 31 de janeiro de 2027. Escolha 1 ou 2 dias e
-                  fale com a organização para confirmar sua participação.
+                  São Paulo, 30 e 31 de janeiro de 2027. Workshop com Elídio
+                  Segundo sobre soberania financeira digital.
                 </p>
                 <a
-                  href={blindadoWhatsAppHref("Workshop — 2 dias")}
+                  href={blindadoWhatsAppHref("Workshop 2 dias")}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-accent px-8 py-3.5 text-sm font-semibold text-accent-ink transition hover:brightness-95"
@@ -292,7 +327,9 @@ export function BitcoinBlindadoEventPage() {
             <div className="mt-8 flex gap-4 rounded-[1.5rem] border border-amber-300/20 bg-amber-400/5 p-5 md:p-6">
               <ShieldAlert className="mt-0.5 shrink-0 text-amber-200" size={22} />
               <div>
-                <h2 className="text-base font-semibold text-amber-50">Aviso de riscos</h2>
+                <h2 className="text-base font-semibold text-amber-50">
+                  Aviso educacional
+                </h2>
                 <p className="mt-2 text-sm leading-relaxed text-amber-50/75">
                   Material informativo e educacional. Não constitui recomendação
                   individual de investimento nem promessa de rentabilidade.

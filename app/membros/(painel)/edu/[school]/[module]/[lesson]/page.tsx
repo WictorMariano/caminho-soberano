@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Lock } from "lucide-react";
 
+import { EduLessonPlayer } from "@/components/edu/EduLessonPlayer";
 import { getLesson, isSchoolOpen } from "@/lib/edu/curriculum";
 
 export const metadata: Metadata = { title: "Aula" };
@@ -12,7 +13,8 @@ export default async function EduLessonPage({
 }: {
   params: Promise<{ school: string; module: string; lesson: string }>;
 }) {
-  const { school: schoolSlug, module: moduleSlug, lesson: lessonSlug } = await params;
+  const { school: schoolSlug, module: moduleSlug, lesson: lessonSlug } =
+    await params;
   const found = getLesson(schoolSlug, moduleSlug, lessonSlug);
   if (!found) notFound();
   const { school, module, lesson } = found;
@@ -34,13 +36,12 @@ export default async function EduLessonPage({
       </header>
 
       {playable ? (
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0b1c30]">
-          <div className="flex aspect-video items-center justify-center bg-black/40 px-6 text-center">
-            <p className="max-w-md text-sm text-slate-300">
-              A aula gravada entra aqui. O vídeo desta aula ainda será publicado neste player.
-            </p>
-          </div>
-        </div>
+        <EduLessonPlayer
+          schoolSlug={school.slug}
+          moduleSlug={module.slug}
+          lessonSlug={lesson.slug}
+          lessonTitle={lesson.title}
+        />
       ) : (
         <div className="flex items-start gap-3 rounded-2xl border border-white/10 bg-[#0b1c30] p-5 text-sm text-slate-300">
           <Lock size={18} className="mt-0.5 shrink-0 text-accent" />
