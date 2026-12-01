@@ -63,9 +63,11 @@ export function DefiGallery({
 }: {
   title?: string;
   subtitle?: string;
-  photos?: GalleryPhoto[];
+  photos?: readonly GalleryPhoto[];
 }) {
-  const columns = photos?.length ? splitIntoColumns(photos) : defaultColumns;
+  const columns = photos?.length
+    ? splitIntoColumns([...photos])
+    : defaultColumns;
 
   return (
     <section id="galeria" className="relative bg-background">
