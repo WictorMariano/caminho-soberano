@@ -287,7 +287,7 @@ export const blindadoGalleryPhotos = [
   { src: "/images/gallery/gallery-03.png", alt: "Participantes em encontro" },
   { src: "/images/events/dominando-bitcoin/ocean.jpg", alt: "Ambiente do evento" },
   { src: "/images/events/bitcoin-blindado/gallery/25.webp", alt: "Prática no Blindado" },
-  { src: "/images/gallery/gallery-08.jpg", alt: "Conversas entre participantes" },
+  { src: "/images/events/bitcoin-blindado/gallery/49.webp", alt: "Palestrante de camisa branca no workshop" },
   { src: "/images/events/dominando-bitcoin/benefits/strategy.jpg", alt: "Sessão de conteúdo" },
   { src: "/images/events/bitcoin-blindado/gallery/29.webp", alt: "Sala do workshop" },
   { src: "/images/gallery/gallery-06.jpg", alt: "Público do evento" },
