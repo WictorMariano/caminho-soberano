@@ -248,6 +248,64 @@ export const blindadoHosts = [
   },
 ] as const;
 
+const blindadoGalleryBase = "/images/events/bitcoin-blindado/gallery";
+
+/** Hero: só fotos comprimidas do evento, com variedade de palestrantes (máx. 3 camisa vermelha). */
+export const blindadoHeroColumnA = [
+  { src: `${blindadoGalleryBase}/49.webp`, alt: "Palestrante de camisa branca", tall: true },
+  { src: `${blindadoGalleryBase}/35.webp`, alt: "Palestrante de camisa preta", tall: false },
+  { src: `${blindadoGalleryBase}/36.webp`, alt: "Participantes no workshop", tall: false },
+  { src: `${blindadoGalleryBase}/06.webp`, alt: "Palestra técnica no Blindado", tall: true },
+  { src: `${blindadoGalleryBase}/37.webp`, alt: "Apresentação de conteúdo", tall: true },
+  { src: `${blindadoGalleryBase}/05.webp`, alt: "Dois momentos do workshop", tall: false },
+] as const;
+
+export const blindadoHeroColumnB = [
+  { src: `${blindadoGalleryBase}/50.webp`, alt: "Desafio no palco", tall: true },
+  { src: `${blindadoGalleryBase}/41.webp`, alt: "Palestrante em blazer", tall: true },
+  { src: `${blindadoGalleryBase}/26.webp`, alt: "Sala cheia no workshop", tall: false },
+  { src: `${blindadoGalleryBase}/40.webp`, alt: "Dois palestrantes no quadro", tall: true },
+  { src: `${blindadoGalleryBase}/45.webp`, alt: "Explicação prática no palco", tall: true },
+  { src: `${blindadoGalleryBase}/13.webp`, alt: "Público acompanhando a tela", tall: false },
+] as const;
+
+/**
+ * Galeria mista: fotos novas do Blindado (amostra espalhada) +
+ * registros já usados em outras páginas (galeria geral e Dominando Bitcoin).
+ */
+export const blindadoGalleryPhotos = [
+  { src: "/images/events/bitcoin-blindado/gallery/01.webp", alt: "Workshop Bitcoin Blindado" },
+  { src: "/images/gallery/gallery-01.png", alt: "Público em evento do Caminho Soberano" },
+  { src: "/images/events/dominando-bitcoin/benefits/immersion.jpg", alt: "Imersão presencial" },
+  { src: "/images/events/bitcoin-blindado/gallery/17.webp", alt: "Momento do workshop" },
+  { src: "/images/gallery/gallery-07.jpg", alt: "Workshop presencial" },
+  { src: "/images/events/story-1.jpg", alt: "Encontro da comunidade" },
+  { src: "/images/events/bitcoin-blindado/gallery/21.webp", alt: "Participantes no Blindado" },
+  { src: "/images/gallery/gallery-12.jpg", alt: "Comunidade reunida" },
+  { src: "/images/events/dominando-bitcoin/benefits/networking.jpg", alt: "Networking no evento" },
+  { src: "/images/events/bitcoin-blindado/gallery/04.webp", alt: "Registro do workshop" },
+  { src: "/images/gallery/gallery-03.png", alt: "Participantes em encontro" },
+  { src: "/images/events/dominando-bitcoin/ocean.jpg", alt: "Ambiente do evento" },
+  { src: "/images/events/bitcoin-blindado/gallery/25.webp", alt: "Prática no Blindado" },
+  { src: "/images/gallery/gallery-08.jpg", alt: "Conversas entre participantes" },
+  { src: "/images/events/dominando-bitcoin/benefits/strategy.jpg", alt: "Sessão de conteúdo" },
+  { src: "/images/events/bitcoin-blindado/gallery/29.webp", alt: "Sala do workshop" },
+  { src: "/images/gallery/gallery-06.jpg", alt: "Público do evento" },
+  { src: "/images/events/story-2.jpg", alt: "Bastidores de um encontro" },
+  { src: "/images/events/bitcoin-blindado/gallery/19.webp", alt: "Detalhe do workshop" },
+  { src: "/images/gallery/gallery-09.jpg", alt: "Imersão presencial" },
+  { src: "/images/events/dominando-bitcoin/benefits/protection.jpg", alt: "Proteção e autocustódia" },
+  { src: "/images/events/bitcoin-blindado/gallery/31.webp", alt: "Participantes no Blindado" },
+  { src: "/images/gallery/gallery-02.png", alt: "Palestra presencial" },
+  { src: "/images/events/dominando-bitcoin/benefits/bitcoin-practice.jpg", alt: "Prática com Bitcoin" },
+  { src: "/images/events/bitcoin-blindado/gallery/23.webp", alt: "Registro do Blindado" },
+  { src: "/images/gallery/gallery-13.jpg", alt: "Encontro presencial" },
+  { src: "/images/events/dominando-bitcoin/hero.png", alt: "Público em evento" },
+  { src: "/images/events/bitcoin-blindado/gallery/27.webp", alt: "Momento do workshop" },
+  { src: "/images/gallery/gallery-10.webp", alt: "Encontro da comunidade" },
+  { src: "/images/events/dominando-bitcoin/benefits/independence.jpg", alt: "Independência financeira" },
+] as const;
+
 export const blindadoFaqs = [
   {
     q: "O que é o Bitcoin Blindado?",

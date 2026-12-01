@@ -9,7 +9,12 @@ import {
   GalleryContainer,
 } from "@/components/event-bitcoin-pratica/gallery-scroll";
 
-const columns = [
+export type GalleryPhoto = {
+  src: string;
+  alt: string;
+};
+
+const defaultColumns: GalleryPhoto[][] = [
   [
     { src: "/images/gallery/gallery-01.png", alt: "Evento Caminho Soberano" },
     { src: "/images/gallery/gallery-04.png", alt: "Plateia em palestra" },
@@ -28,9 +33,17 @@ const columns = [
     { src: "/images/gallery/gallery-09.jpg", alt: "Imersão presencial" },
     { src: "/images/gallery/gallery-12.jpg", alt: "Comunidade" },
   ],
-] as const;
+];
 
-function Photo({ src, alt }: { src: string; alt: string }) {
+function splitIntoColumns(photos: GalleryPhoto[]): GalleryPhoto[][] {
+  const columns: GalleryPhoto[][] = [[], [], []];
+  photos.forEach((photo, index) => {
+    columns[index % 3].push(photo);
+  });
+  return columns;
+}
+
+function Photo({ src, alt }: GalleryPhoto) {
   return (
     <Image
       src={src}
@@ -46,10 +59,14 @@ function Photo({ src, alt }: { src: string; alt: string }) {
 export function DefiGallery({
   title = "O clima dos encontros presenciais",
   subtitle = "A mesma energia dos eventos do Caminho Soberano: conteúdo, prática e gente decidida a operar com soberania.",
+  photos,
 }: {
   title?: string;
   subtitle?: string;
+  photos?: GalleryPhoto[];
 }) {
+  const columns = photos?.length ? splitIntoColumns(photos) : defaultColumns;
+
   return (
     <section id="galeria" className="relative bg-background">
       <ContainerStagger className="relative z-10 mx-auto max-w-3xl px-5 pb-6 pt-16 text-center md:px-8 md:pt-20">

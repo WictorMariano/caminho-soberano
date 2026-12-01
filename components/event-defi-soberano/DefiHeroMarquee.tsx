@@ -6,7 +6,13 @@ import { useReducedMotion } from "framer-motion";
 
 import { cn } from "@/lib/utils";
 
-const columnA = [
+export type HeroMarqueePhoto = {
+  src: string;
+  alt: string;
+  tall: boolean;
+};
+
+const defaultColumnA: HeroMarqueePhoto[] = [
   {
     src: "/images/founder/tarcisio-machado-pne.png",
     alt: "Tarcísio Machado",
@@ -37,9 +43,9 @@ const columnA = [
     alt: "Comunidade",
     tall: false,
   },
-] as const;
+];
 
-const columnB = [
+const defaultColumnB: HeroMarqueePhoto[] = [
   {
     src: "/images/gallery/gallery-09.jpg",
     alt: "Participantes",
@@ -65,7 +71,7 @@ const columnB = [
     alt: "Encontro",
     tall: true,
   },
-] as const;
+];
 
 function MarqueeColumn({
   items,
@@ -73,7 +79,7 @@ function MarqueeColumn({
   duration = 42,
   paused = false,
 }: {
-  items: readonly { src: string; alt: string; tall: boolean }[];
+  items: readonly HeroMarqueePhoto[];
   reverse?: boolean;
   duration?: number;
   paused?: boolean;
@@ -113,7 +119,15 @@ function MarqueeColumn({
   );
 }
 
-export function DefiHeroMarquee({ className }: { className?: string }) {
+export function DefiHeroMarquee({
+  className,
+  columnA = defaultColumnA,
+  columnB = defaultColumnB,
+}: {
+  className?: string;
+  columnA?: readonly HeroMarqueePhoto[];
+  columnB?: readonly HeroMarqueePhoto[];
+}) {
   const reduce = useReducedMotion();
   const [pausedByClick, setPausedByClick] = useState(false);
   const paused = !!reduce || pausedByClick;

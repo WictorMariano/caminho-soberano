@@ -11,10 +11,10 @@ import {
   Users,
 } from "lucide-react";
 
+import { BlindadoAgendaTimeline } from "@/components/event-bitcoin-blindado/BlindadoAgendaTimeline";
 import { BlindadoFormat } from "@/components/event-bitcoin-blindado/BlindadoFormat";
 import { BlindadoInterestForm } from "@/components/event-bitcoin-blindado/BlindadoInterestForm";
 import { BlindadoPricing } from "@/components/event-bitcoin-blindado/BlindadoPricing";
-import { DefiAgendaScroll } from "@/components/event-defi-soberano/DefiAgendaScroll";
 import { DefiAudience } from "@/components/event-defi-soberano/DefiAudience";
 import { DefiBenefits } from "@/components/event-defi-soberano/DefiBenefits";
 import { DefiGallery } from "@/components/event-defi-soberano/DefiGallery";
@@ -27,6 +27,9 @@ import {
   blindadoBenefits,
   blindadoEventMeta,
   blindadoFaqs,
+  blindadoGalleryPhotos,
+  blindadoHeroColumnA,
+  blindadoHeroColumnB,
   blindadoHosts,
   blindadoNetworking,
   blindadoWhatsAppHref,
@@ -116,7 +119,10 @@ export function BitcoinBlindadoEventPage() {
               </p>
 
               <div className="relative mt-10 md:hidden">
-                <DefiHeroMarquee />
+                <DefiHeroMarquee
+                  columnA={blindadoHeroColumnA}
+                  columnB={blindadoHeroColumnB}
+                />
               </div>
             </motion.div>
 
@@ -126,7 +132,11 @@ export function BitcoinBlindadoEventPage() {
               transition={{ duration: 0.6, delay: 0.1 }}
               className="relative hidden min-h-full md:block"
             >
-              <DefiHeroMarquee className="absolute inset-0 min-h-0" />
+              <DefiHeroMarquee
+                className="absolute inset-0 min-h-0"
+                columnA={blindadoHeroColumnA}
+                columnB={blindadoHeroColumnB}
+              />
             </motion.div>
           </div>
         </section>
@@ -190,12 +200,10 @@ export function BitcoinBlindadoEventPage() {
           subtitle="Controle seguro dos ativos digitais e aplicações DeFi com critério, em workshop presencial com Elídio Segundo."
         />
         <BlindadoFormat />
-        <DefiAgendaScroll
+        <BlindadoAgendaTimeline
           items={blindadoAgenda}
           title="Programação do workshop"
-          subtitle="Rola pra baixo e percorre sábado e domingo."
-          cardEyebrow="Bitcoin Blindado"
-          cardText="Dois dias presenciais com Elídio Segundo."
+          subtitle="Sábado de soberania e autocustódia. Domingo de DeFi com critério."
         />
 
         <section className="border-t border-white/8 bg-background px-5 py-10 md:px-8">
@@ -220,6 +228,7 @@ export function BitcoinBlindadoEventPage() {
         <DefiGallery
           title="O clima dos encontros presenciais"
           subtitle="A mesma energia dos workshops do Caminho Soberano: conteúdo aplicável, prática orientada e gente alinhada à soberania financeira."
+          photos={blindadoGalleryPhotos}
         />
         <DefiHosts
           hosts={blindadoHosts}
