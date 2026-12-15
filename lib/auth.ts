@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
+import { nextCookies } from "better-auth/next-js";
 import { eq } from "drizzle-orm";
 import { Resend } from "resend";
 
@@ -52,6 +53,11 @@ export const auth = betterAuth({
   }),
   baseURL: appUrl,
   secret: process.env.BETTER_AUTH_SECRET,
+  trustedOrigins: [
+    "https://www.caminhosoberano.com.br",
+    "https://caminhosoberano.com.br",
+    "http://localhost:3000",
+  ],
   emailAndPassword: {
     enabled: true,
     // Sem Resend, libera login após cadastro; com Resend, exige confirmação.
@@ -98,6 +104,8 @@ export const auth = betterAuth({
       },
     },
   },
+  // Precisa ser o último plugin: grava cookies nas Server Actions do Next.js.
+  plugins: [nextCookies()],
 });
 
 export type AuthSession = typeof auth.$Infer.Session;
