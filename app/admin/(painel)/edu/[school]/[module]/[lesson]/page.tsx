@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 
 import { EduLessonEditor } from "@/components/admin/EduLessonEditor";
 import { requireAdmin } from "@/lib/admin/dal";
+import { emptyLessonContent } from "@/lib/edu/content";
 import { getLesson } from "@/lib/edu/curriculum";
+import { getEduLessonContent } from "@/lib/edu/store";
 
 export const metadata: Metadata = { title: "Editar aula · Edu" };
 
@@ -19,6 +21,18 @@ export default async function AdminEduLessonEditPage({
   if (!found) notFound();
 
   const { school, module, lesson } = found;
+  let initialContent = emptyLessonContent(
+    `${school.slug}/${module.slug}/${lesson.slug}`,
+  );
+  try {
+    initialContent = await getEduLessonContent(
+      school.slug,
+      module.slug,
+      lesson.slug,
+    );
+  } catch (error) {
+    console.error("AdminEduLessonEditPage content", error);
+  }
 
   return (
     <EduLessonEditor
@@ -28,6 +42,7 @@ export default async function AdminEduLessonEditPage({
       moduleTitle={module.title}
       lessonSlug={lesson.slug}
       lessonTitle={lesson.title}
+      initialContent={initialContent}
     />
   );
 }

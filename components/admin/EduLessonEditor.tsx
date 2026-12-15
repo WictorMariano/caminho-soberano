@@ -1,16 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { ArrowLeft, ExternalLink, Plus, Save, Trash2 } from "lucide-react";
 
 import {
-  EDU_CONTENT_STORAGE_KEY,
-  EDU_CONTENT_UPDATED_EVENT,
+  loadEduLessonContentAction,
+  saveEduLessonContentAction,
+} from "@/app/admin/edu-actions";
+import {
   emptyLessonContent,
-  getLessonContent,
   isDirectVideoFile,
-  parseEduContentMap,
   toEmbedUrl,
   type EduLessonContent,
   type EduLessonDownload,
@@ -27,6 +27,7 @@ export function EduLessonEditor({
   moduleTitle,
   lessonSlug,
   lessonTitle,
+  initialContent,
 }: {
   schoolSlug: string;
   schoolTitle: string;
@@ -34,45 +35,42 @@ export function EduLessonEditor({
   moduleTitle: string;
   lessonSlug: string;
   lessonTitle: string;
+  initialContent?: EduLessonContent;
 }) {
-  const [content, setContent] = useState<EduLessonContent>(() =>
-    emptyLessonContent(`${schoolSlug}/${moduleSlug}/${lessonSlug}`),
+  const key = `${schoolSlug}/${moduleSlug}/${lessonSlug}`;
+  const [content, setContent] = useState<EduLessonContent>(
+    () => initialContent ?? emptyLessonContent(key),
   );
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
+  const [pending, startTransition] = useTransition();
 
   useEffect(() => {
-    const map = parseEduContentMap(
-      window.localStorage.getItem(EDU_CONTENT_STORAGE_KEY),
+    if (initialContent) {
+      setContent(initialContent);
+      return;
+    }
+    let cancelled = false;
+    loadEduLessonContentAction(schoolSlug, moduleSlug, lessonSlug).then(
+      (loaded) => {
+        if (!cancelled) setContent(loaded);
+      },
     );
-    setContent(getLessonContent(map, schoolSlug, moduleSlug, lessonSlug));
-  }, [schoolSlug, moduleSlug, lessonSlug]);
+    return () => {
+      cancelled = true;
+    };
+  }, [schoolSlug, moduleSlug, lessonSlug, initialContent]);
 
   const embedUrl = useMemo(
     () => toEmbedUrl(content.videoUrl),
     [content.videoUrl],
   );
 
-  function persist(next: EduLessonContent) {
-    const map = parseEduContentMap(
-      window.localStorage.getItem(EDU_CONTENT_STORAGE_KEY),
-    );
-    const payload: EduLessonContent = {
-      ...next,
-      updatedAt: new Date().toISOString(),
-    };
-    map[payload.key] = payload;
-    window.localStorage.setItem(EDU_CONTENT_STORAGE_KEY, JSON.stringify(map));
-    window.dispatchEvent(new Event(EDU_CONTENT_UPDATED_EVENT));
-    setContent(payload);
-    setSaved(true);
-    setError("");
-    window.setTimeout(() => setSaved(false), 1800);
-  }
-
   function save() {
     if (content.videoUrl.trim() && !toEmbedUrl(content.videoUrl)) {
-      setError("Não foi possível ler este link de vídeo. Use YouTube, Vimeo ou um link direto.");
+      setError(
+        "Não foi possível ler este link de vídeo. Use YouTube, Vimeo ou um link direto.",
+      );
       return;
     }
     for (const file of content.downloads) {
@@ -81,7 +79,28 @@ export function EduLessonEditor({
         return;
       }
     }
-    persist(content);
+
+    const formData = new FormData();
+    formData.set("key", key);
+    formData.set("videoUrl", content.videoUrl);
+    formData.set("description", content.description);
+    formData.set("downloads", JSON.stringify(content.downloads));
+
+    startTransition(async () => {
+      const result = await saveEduLessonContentAction(
+        { error: null, content: null },
+        formData,
+      );
+      if (result.error) {
+        setError(result.error);
+        setSaved(false);
+        return;
+      }
+      if (result.content) setContent(result.content);
+      setError("");
+      setSaved(true);
+      window.setTimeout(() => setSaved(false), 1800);
+    });
   }
 
   function addDownload() {
@@ -126,16 +145,17 @@ export function EduLessonEditor({
             {lessonTitle}
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-400">
-            Preencha o vídeo, a descrição e os materiais. O membro vê isso na
-            página da aula. Nesta demo, tudo fica salvo neste navegador.
+            Preencha o vídeo, a descrição e os materiais. O conteúdo fica salvo
+            no banco e aparece para todos os membros.
           </p>
         </div>
         <button
           type="button"
           onClick={save}
-          className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-accent-ink hover:brightness-95"
+          disabled={pending}
+          className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-accent-ink hover:brightness-95 disabled:opacity-70"
         >
-          <Save size={16} /> Salvar conteúdo
+          <Save size={16} /> {pending ? "Salvando..." : "Salvar conteúdo"}
         </button>
       </div>
 
@@ -284,8 +304,8 @@ export function EduLessonEditor({
               Abrir aula na área de membros <ExternalLink size={14} />
             </Link>
             <p className="mt-3 text-xs leading-relaxed text-slate-500">
-              Salve primeiro. Depois abra a aula no mesmo navegador para ver o
-              conteúdo demo atualizado.
+              Salve primeiro. Depois abra a aula para ver o conteúdo atualizado
+              para todos os membros.
             </p>
           </div>
         </div>

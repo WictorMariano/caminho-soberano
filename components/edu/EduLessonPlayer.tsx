@@ -1,50 +1,21 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import { Download, FileText } from "lucide-react";
 
 import {
-  EDU_CONTENT_STORAGE_KEY,
-  EDU_CONTENT_UPDATED_EVENT,
-  emptyLessonContent,
-  getLessonContent,
   isDirectVideoFile,
-  parseEduContentMap,
   toEmbedUrl,
   type EduLessonContent,
 } from "@/lib/edu/content";
 
 export function EduLessonPlayer({
-  schoolSlug,
-  moduleSlug,
-  lessonSlug,
   lessonTitle,
+  content,
 }: {
-  schoolSlug: string;
-  moduleSlug: string;
-  lessonSlug: string;
+  schoolSlug?: string;
+  moduleSlug?: string;
+  lessonSlug?: string;
   lessonTitle: string;
+  content: EduLessonContent;
 }) {
-  const [content, setContent] = useState<EduLessonContent>(() =>
-    emptyLessonContent(`${schoolSlug}/${moduleSlug}/${lessonSlug}`),
-  );
-
-  useEffect(() => {
-    function load() {
-      const map = parseEduContentMap(
-        window.localStorage.getItem(EDU_CONTENT_STORAGE_KEY),
-      );
-      setContent(getLessonContent(map, schoolSlug, moduleSlug, lessonSlug));
-    }
-    load();
-    window.addEventListener(EDU_CONTENT_UPDATED_EVENT, load);
-    window.addEventListener("storage", load);
-    return () => {
-      window.removeEventListener(EDU_CONTENT_UPDATED_EVENT, load);
-      window.removeEventListener("storage", load);
-    };
-  }, [schoolSlug, moduleSlug, lessonSlug]);
-
   const embedUrl = toEmbedUrl(content.videoUrl);
   const hasDescription = content.description.trim().length > 0;
   const hasDownloads = content.downloads.length > 0;
@@ -54,7 +25,11 @@ export function EduLessonPlayer({
       <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0b1c30]">
         {embedUrl ? (
           isDirectVideoFile(embedUrl) ? (
-            <video src={embedUrl} controls className="aspect-video w-full bg-black" />
+            <video
+              src={embedUrl}
+              controls
+              className="aspect-video w-full bg-black"
+            />
           ) : (
             <iframe
               src={embedUrl}
@@ -78,28 +53,31 @@ export function EduLessonPlayer({
         <section className="rounded-2xl border border-white/10 bg-[#0b1c30] p-5 md:p-6">
           <div className="flex items-center gap-2 text-accent">
             <FileText size={18} />
-            <h2 className="text-lg font-bold text-white">Sobre esta aula</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-[0.12em]">
+              Sobre a aula
+            </h2>
           </div>
-          <div className="mt-4 whitespace-pre-wrap text-sm leading-relaxed text-slate-300 md:text-base">
+          <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-300">
             {content.description}
-          </div>
+          </p>
         </section>
       ) : null}
 
       {hasDownloads ? (
         <section className="rounded-2xl border border-white/10 bg-[#0b1c30] p-5 md:p-6">
-          <h2 className="text-lg font-bold text-white">Materiais</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-accent">
+            Materiais
+          </h2>
           <ul className="mt-4 space-y-2">
-            {content.downloads.map((item) => (
-              <li key={item.id}>
+            {content.downloads.map((file) => (
+              <li key={file.id}>
                 <a
-                  href={item.url}
+                  href={file.url}
                   target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex w-full items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-sm font-semibold text-white transition hover:border-accent/40 hover:text-accent"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm font-medium text-white transition hover:border-accent/40 hover:text-accent"
                 >
-                  <span>{item.label}</span>
-                  <Download size={16} className="shrink-0" />
+                  <Download size={16} /> {file.label}
                 </a>
               </li>
             ))}

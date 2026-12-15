@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { Lock } from "lucide-react";
 
 import { EduLessonPlayer } from "@/components/edu/EduLessonPlayer";
+import { emptyLessonContent } from "@/lib/edu/content";
 import { getLesson, isSchoolOpen } from "@/lib/edu/curriculum";
+import { getEduLessonContent } from "@/lib/edu/store";
 
 export const metadata: Metadata = { title: "Aula" };
 
@@ -19,6 +21,20 @@ export default async function EduLessonPage({
   if (!found) notFound();
   const { school, module, lesson } = found;
   const playable = isSchoolOpen(school) && lesson.published;
+  let content = emptyLessonContent(
+    `${school.slug}/${module.slug}/${lesson.slug}`,
+  );
+  if (playable) {
+    try {
+      content = await getEduLessonContent(
+        school.slug,
+        module.slug,
+        lesson.slug,
+      );
+    } catch (error) {
+      console.error("EduLessonPage content", error);
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -36,12 +52,7 @@ export default async function EduLessonPage({
       </header>
 
       {playable ? (
-        <EduLessonPlayer
-          schoolSlug={school.slug}
-          moduleSlug={module.slug}
-          lessonSlug={lesson.slug}
-          lessonTitle={lesson.title}
-        />
+        <EduLessonPlayer lessonTitle={lesson.title} content={content} />
       ) : (
         <div className="flex items-start gap-3 rounded-2xl border border-white/10 bg-[#0b1c30] p-5 text-sm text-slate-300">
           <Lock size={18} className="mt-0.5 shrink-0 text-accent" />

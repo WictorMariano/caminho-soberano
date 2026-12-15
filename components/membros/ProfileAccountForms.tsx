@@ -3,8 +3,8 @@
 import { useActionState, useState } from "react";
 
 import {
-  atualizarEmailMembro,
-  atualizarSenhaMembro,
+  atualizarEmailConta,
+  atualizarSenhaConta,
   type AccountState,
 } from "@/app/membros/actions";
 
@@ -14,8 +14,8 @@ const fieldClass =
 const initialState: AccountState = { error: null, message: null };
 
 export function ProfileAccountForms({ email }: { email: string }) {
-  const [emailState, emailAction, emailPending] = useActionState(atualizarEmailMembro, initialState);
-  const [passwordState, passwordAction, passwordPending] = useActionState(atualizarSenhaMembro, initialState);
+  const [emailState, emailAction, emailPending] = useActionState(atualizarEmailConta, initialState);
+  const [passwordState, passwordAction, passwordPending] = useActionState(atualizarSenhaConta, initialState);
   const [notify, setNotify] = useState(true);
   const [reduceMotion, setReduceMotion] = useState(false);
 

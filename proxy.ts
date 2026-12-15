@@ -1,43 +1,42 @@
 import { NextResponse, type NextRequest } from "next/server";
-
-import { ADMIN_DEMO_COOKIE } from "@/lib/admin/demo";
-import { MEMBER_DEMO_COOKIE } from "@/lib/membros/demo";
-import { updateSession } from "@/lib/supabase/proxy";
+import { getSessionCookie } from "better-auth/cookies";
 
 const ADMIN_LOGIN = "/admin/login";
 const MEMBERS_LOGIN = "/membros/login";
 
+const MEMBER_PUBLIC = new Set([
+  MEMBERS_LOGIN,
+  "/membros/cadastro",
+  "/membros/verificar-email",
+]);
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const sessionCookie = getSessionCookie(request);
+  const hasUser = Boolean(sessionCookie);
 
   if (pathname.startsWith("/membros")) {
-    const { response, hasUser } = await updateSession(request);
-    const isDemo = request.cookies.get(MEMBER_DEMO_COOKIE)?.value === "1";
-    const isPublic = pathname === MEMBERS_LOGIN || pathname === "/membros/cadastro";
-    if (!hasUser && !isDemo && !isPublic) {
+    const isPublic = MEMBER_PUBLIC.has(pathname);
+    if (!hasUser && !isPublic) {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = MEMBERS_LOGIN;
       loginUrl.search = "";
-      const redirect = NextResponse.redirect(loginUrl);
-      response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
-      return redirect;
+      return NextResponse.redirect(loginUrl);
     }
-    return response;
+    return NextResponse.next();
   }
 
-  const { response, hasUser } = await updateSession(request);
-  const isDemo = request.cookies.get(ADMIN_DEMO_COOKIE)?.value === "1";
-
-  if (!hasUser && !isDemo && pathname !== ADMIN_LOGIN) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = ADMIN_LOGIN;
-    loginUrl.search = "";
-    const redirect = NextResponse.redirect(loginUrl);
-    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
-    return redirect;
+  if (pathname.startsWith("/admin")) {
+    if (!hasUser && pathname !== ADMIN_LOGIN) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = ADMIN_LOGIN;
+      loginUrl.search = "";
+      return NextResponse.redirect(loginUrl);
+    }
+    return NextResponse.next();
   }
 
-  return response;
+  return NextResponse.next();
 }
 
 export const config = {

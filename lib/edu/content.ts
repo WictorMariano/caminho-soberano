@@ -1,4 +1,4 @@
-/** Conteúdo editável das aulas Edu (demo em localStorage). */
+/** Conteúdo editável das aulas Edu (persistido no Neon). */
 
 export const EDU_CONTENT_STORAGE_KEY = "cs_edu_lesson_content_v1";
 

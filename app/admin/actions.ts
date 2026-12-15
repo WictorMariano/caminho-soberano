@@ -1,77 +1,52 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { APIError } from "better-auth/api";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { ADMIN_DEMO_COOKIE } from "@/lib/admin/demo";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { auth, isAdminUser } from "@/lib/auth";
 
 export type LoginState = { error: string | null };
 
-const demoCookieOptions = {
-  httpOnly: true,
-  sameSite: "lax" as const,
-  path: "/",
-  maxAge: 60 * 60 * 24 * 7,
-};
+function readEmail(value: FormDataEntryValue | null) {
+  return String(value ?? "").trim().toLowerCase();
+}
 
 export async function login(
   _prev: LoginState,
   formData: FormData,
 ): Promise<LoginState> {
-  if (!isSupabaseConfigured()) {
-    return {
-      error:
-        "O login com e-mail ainda precisa do Supabase. Use Entrar como convidado para ver o painel local.",
-    };
-  }
-
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const email = readEmail(formData.get("email"));
   const password = String(formData.get("password") ?? "");
   if (!email || !password) return { error: "Informe e-mail e senha." };
 
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  });
-  if (error || !data.user) return { error: "E-mail ou senha incorretos." };
-
-  const { data: admin, error: adminError } = await supabase
-    .from("admins")
-    .select("user_id")
-    .eq("user_id", data.user.id)
-    .maybeSingle();
-
-  if (adminError) {
-    await supabase.auth.signOut();
-    return { error: "Não foi possível consultar os administradores. Tente de novo em instantes." };
+  try {
+    const result = await auth.api.signInEmail({
+      body: { email, password },
+      headers: await headers(),
+    });
+    const user = result.user;
+    if (!user?.id) return { error: "Não foi possível entrar." };
+    const ok = await isAdminUser(user.id, user.email);
+    if (!ok) {
+      await auth.api.signOut({ headers: await headers() });
+      return { error: "Esta conta não tem permissão de admin." };
+    }
+  } catch (error) {
+    if (error instanceof APIError) {
+      return { error: "E-mail ou senha incorretos." };
+    }
+    return { error: "E-mail ou senha incorretos." };
   }
 
-  if (!admin) {
-    await supabase.auth.signOut();
-    return { error: "Este usuário não tem permissão de administrador." };
-  }
-
-  const jar = await cookies();
-  jar.delete(ADMIN_DEMO_COOKIE);
-  redirect("/admin");
-}
-
-export async function entrarComoConvidado() {
-  const jar = await cookies();
-  jar.set(ADMIN_DEMO_COOKIE, "1", demoCookieOptions);
   redirect("/admin");
 }
 
 export async function logout() {
-  const jar = await cookies();
-  jar.delete(ADMIN_DEMO_COOKIE);
-
-  if (isSupabaseConfigured()) {
-    const supabase = await createSupabaseServerClient();
-    await supabase.auth.signOut();
+  try {
+    await auth.api.signOut({ headers: await headers() });
+  } catch {
+    // ignore
   }
   redirect("/admin/login");
 }

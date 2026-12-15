@@ -12,27 +12,13 @@ export default async function AdminMembersPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const session = await requireAdmin();
+  await requireAdmin();
   const params = await searchParams;
   const q = typeof params.q === "string" ? params.q : "";
 
-  if (session.demo) {
-    return (
-      <>
-        <PageHeader
-          title="Membros"
-          description="No modo de exemplo não há contas reais. Entre com o seu e-mail de administrador para ver os cadastros."
-        />
-        <p className="mt-8 rounded-2xl border border-white/10 bg-[#081a2e] px-5 py-10 text-center text-sm text-slate-400">
-          Nenhum membro real neste modo.
-        </p>
-      </>
-    );
-  }
-
   let rows = null;
   try {
-    rows = await fetchMembers(session.supabase);
+    rows = await fetchMembers();
   } catch (error) {
     console.error("AdminMembersPage", error);
   }

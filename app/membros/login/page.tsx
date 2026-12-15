@@ -48,8 +48,7 @@ export default async function MembrosLoginPage() {
             <GraduationCap size={22} className="text-accent" /> Entrar
           </h1>
           <p className="mt-2 text-sm text-slate-400">
-            Entre com sua conta ou use o acesso demo para ver cursos e a área
-            interna sem banco.
+            Entre com sua conta gratuita para acessar cursos e a área interna.
           </p>
           <MemberLoginForm />
         </div>

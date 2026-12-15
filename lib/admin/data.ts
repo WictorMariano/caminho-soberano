@@ -1,8 +1,9 @@
-import type { AdminSession } from "@/lib/admin/dal";
+import { desc } from "drizzle-orm";
 
-type AdminClient = NonNullable<
-  Extract<AdminSession, { status: "admin"; demo: false }>["supabase"]
->;
+import { getDb } from "@/lib/db";
+import * as schema from "@/lib/db/schema";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export type WaitlistSignup = {
   id: string;
@@ -37,34 +38,68 @@ export type CommunitySignup = {
 
 const MAX_ROWS = 10000;
 
-export async function fetchWaitlistSignups(supabase: AdminClient): Promise<WaitlistSignup[]> {
-  const { data, error } = await supabase
-    .from("waitlist_signups")
-    .select("id, created_at, name, email, whatsapp, city, state, interests, preferred_city, preferred_state, october_event")
-    .order("created_at", { ascending: false })
-    .limit(MAX_ROWS);
-  if (error) throw error;
-  return (data ?? []) as WaitlistSignup[];
+export async function fetchWaitlistSignups(): Promise<WaitlistSignup[]> {
+  if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return [];
+  }
+  try {
+    const supabase = createSupabaseAdminClient();
+    const { data, error } = await supabase
+      .from("waitlist_signups")
+      .select(
+        "id, created_at, name, email, whatsapp, city, state, interests, preferred_city, preferred_state, october_event",
+      )
+      .order("created_at", { ascending: false })
+      .limit(MAX_ROWS);
+    if (error) throw error;
+    return (data ?? []) as WaitlistSignup[];
+  } catch (error) {
+    console.error("fetchWaitlistSignups", error);
+    return [];
+  }
 }
 
-export async function fetchMembers(supabase: AdminClient): Promise<MemberAccount[]> {
-  const { data, error } = await supabase
-    .from("members")
-    .select("user_id, created_at, name, email")
-    .order("created_at", { ascending: false })
+export async function fetchMembers(): Promise<MemberAccount[]> {
+  const db = getDb();
+  const rows = await db
+    .select({
+      user_id: schema.user.id,
+      created_at: schema.user.createdAt,
+      name: schema.user.name,
+      email: schema.user.email,
+    })
+    .from(schema.user)
+    .orderBy(desc(schema.user.createdAt))
     .limit(MAX_ROWS);
-  if (error) throw error;
-  return (data ?? []) as MemberAccount[];
+
+  return rows.map((row) => ({
+    user_id: row.user_id,
+    created_at:
+      row.created_at instanceof Date
+        ? row.created_at.toISOString()
+        : String(row.created_at),
+    name: row.name,
+    email: row.email,
+  }));
 }
 
-export async function fetchCommunitySignups(supabase: AdminClient): Promise<CommunitySignup[]> {
-  const { data, error } = await supabase
-    .from("community_signups")
-    .select("id, created_at, name, email, whatsapp, city, region")
-    .order("created_at", { ascending: false })
-    .limit(MAX_ROWS);
-  if (error) throw error;
-  return (data ?? []) as CommunitySignup[];
+export async function fetchCommunitySignups(): Promise<CommunitySignup[]> {
+  if (!isSupabaseConfigured() || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return [];
+  }
+  try {
+    const supabase = createSupabaseAdminClient();
+    const { data, error } = await supabase
+      .from("community_signups")
+      .select("id, created_at, name, email, whatsapp, city, region")
+      .order("created_at", { ascending: false })
+      .limit(MAX_ROWS);
+    if (error) throw error;
+    return (data ?? []) as CommunitySignup[];
+  } catch (error) {
+    console.error("fetchCommunitySignups", error);
+    return [];
+  }
 }
 
 const dateTimeFormat = new Intl.DateTimeFormat("pt-BR", {
@@ -93,5 +128,9 @@ export function matchesSearch(query: string, ...values: string[]) {
 }
 
 export function normalize(value: string) {
-  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
 }

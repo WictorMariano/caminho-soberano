@@ -8,16 +8,13 @@ import {
   fetchWaitlistSignups,
   formatDateTime,
 } from "@/lib/admin/data";
-import type { AdminSession } from "@/lib/admin/dal";
 
-type AdminClient = NonNullable<Extract<AdminSession, { status: "admin"; demo: false }>["supabase"]>;
-
-export async function LiveDashboard({ supabase }: { supabase: AdminClient }) {
+export async function LiveDashboard() {
   try {
     const [waitlist, community, members] = await Promise.all([
-      fetchWaitlistSignups(supabase),
-      fetchCommunitySignups(supabase),
-      fetchMembers(supabase),
+      fetchWaitlistSignups(),
+      fetchCommunitySignups(),
+      fetchMembers(),
     ]);
 
     return (
@@ -39,28 +36,63 @@ export async function LiveDashboard({ supabase }: { supabase: AdminClient }) {
           </Link>
         </div>
 
-        <PeopleTable
-          title="Lista de espera"
-          href="/admin/lista-de-espera"
-          rows={waitlist.slice(0, 8).map((row) => ({
-            id: row.id,
-            name: row.name,
-            email: row.email,
-            when: row.created_at,
-          }))}
-          empty="Ninguém entrou na lista de espera ainda."
-        />
-        <PeopleTable
-          title="Membros cadastrados"
-          href="/admin/membros"
-          rows={members.slice(0, 8).map((row) => ({
-            id: row.user_id,
-            name: row.name,
-            email: row.email,
-            when: row.created_at,
-          }))}
-          empty="Nenhuma conta de membro ainda."
-        />
+        <section className="grid gap-6 lg:grid-cols-2">
+          <div className="rounded-2xl border border-white/10 bg-[#081a2e] p-5">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold">Últimos da lista de espera</h2>
+              <Link href="/admin/lista-de-espera" className="text-sm text-accent hover:underline">
+                Ver todas
+              </Link>
+            </div>
+            <ul className="mt-4 space-y-3">
+              {waitlist.slice(0, 5).map((row) => (
+                <li
+                  key={row.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-white/10 px-4 py-3"
+                >
+                  <div>
+                    <p className="text-sm font-medium">{row.name}</p>
+                    <p className="text-xs text-slate-400">{row.email}</p>
+                  </div>
+                  <span className="shrink-0 text-xs text-slate-500">
+                    {formatDateTime(row.created_at)}
+                  </span>
+                </li>
+              ))}
+              {waitlist.length === 0 ? (
+                <li className="text-sm text-slate-500">Nenhuma inscrição ainda.</li>
+              ) : null}
+            </ul>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-[#081a2e] p-5">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold">Últimos membros</h2>
+              <Link href="/admin/membros" className="text-sm text-accent hover:underline">
+                Ver todos
+              </Link>
+            </div>
+            <ul className="mt-4 space-y-3">
+              {members.slice(0, 5).map((row) => (
+                <li
+                  key={row.user_id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-white/10 px-4 py-3"
+                >
+                  <div>
+                    <p className="text-sm font-medium">{row.name}</p>
+                    <p className="text-xs text-slate-400">{row.email}</p>
+                  </div>
+                  <span className="shrink-0 text-xs text-slate-500">
+                    {formatDateTime(row.created_at)}
+                  </span>
+                </li>
+              ))}
+              {members.length === 0 ? (
+                <li className="text-sm text-slate-500">Nenhum membro cadastrado ainda.</li>
+              ) : null}
+            </ul>
+          </div>
+        </section>
       </div>
     );
   } catch (error) {
@@ -72,51 +104,4 @@ export async function LiveDashboard({ supabase }: { supabase: AdminClient }) {
       </>
     );
   }
-}
-
-function PeopleTable({
-  title,
-  href,
-  rows,
-  empty,
-}: {
-  title: string;
-  href: string;
-  rows: { id: string; name: string; email: string; when: string }[];
-  empty: string;
-}) {
-  return (
-    <section className="rounded-2xl border border-white/10 bg-[#081a2e] p-5">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">{title}</h2>
-        <Link href={href} className="text-sm text-accent hover:underline">
-          Ver todos
-        </Link>
-      </div>
-      {rows.length === 0 ? (
-        <p className="mt-4 text-sm text-slate-500">{empty}</p>
-      ) : (
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[520px] text-left text-sm">
-            <thead className="text-xs uppercase tracking-[0.12em] text-white/40">
-              <tr>
-                <th className="pb-3 pr-4 font-medium">Nome</th>
-                <th className="pb-3 pr-4 font-medium">E-mail</th>
-                <th className="pb-3 font-medium">Data</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/10">
-              {rows.map((row) => (
-                <tr key={row.id}>
-                  <td className="py-3 pr-4 font-medium text-white">{row.name}</td>
-                  <td className="py-3 pr-4 text-slate-300">{row.email}</td>
-                  <td className="py-3 whitespace-nowrap text-slate-400">{formatDateTime(row.when)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
-  );
 }

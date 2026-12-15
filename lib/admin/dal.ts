@@ -1,59 +1,24 @@
 import { cache } from "react";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
-import { ADMIN_DEMO_COOKIE, ADMIN_DEMO_EMAIL } from "@/lib/admin/demo";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getAuthSession, isAdminUser } from "@/lib/auth";
 
 export type AdminSession =
-  | { status: "unconfigured" }
   | { status: "anonymous" }
   | { status: "forbidden"; email: string }
-  | {
-      status: "admin";
-      email: string;
-      demo: true;
-      supabase: null;
-    }
-  | {
-      status: "admin";
-      email: string;
-      demo: false;
-      supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>;
-    };
+  | { status: "admin"; email: string; userId: string };
 
 export const getAdminSession = cache(async (): Promise<AdminSession> => {
   await connection();
+  const session = await getAuthSession();
+  if (!session?.user) return { status: "anonymous" };
 
-  const jar = await cookies();
-  if (jar.get(ADMIN_DEMO_COOKIE)?.value === "1") {
-    return {
-      status: "admin",
-      email: ADMIN_DEMO_EMAIL,
-      demo: true,
-      supabase: null,
-    };
-  }
+  const email = session.user.email;
+  const ok = await isAdminUser(session.user.id, email);
+  if (!ok) return { status: "forbidden", email };
 
-  if (!isSupabaseConfigured()) return { status: "unconfigured" };
-
-  const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.auth.getClaims();
-  const userId = data?.claims?.sub;
-  if (!userId) return { status: "anonymous" };
-
-  const email = String(data.claims.email ?? "");
-  const { data: admin } = await supabase
-    .from("admins")
-    .select("user_id")
-    .eq("user_id", userId)
-    .maybeSingle();
-
-  return admin
-    ? { status: "admin", email, demo: false, supabase }
-    : { status: "forbidden", email };
+  return { status: "admin", email, userId: session.user.id };
 });
 
 export async function requireAdmin() {

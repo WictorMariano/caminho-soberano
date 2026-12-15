@@ -4,11 +4,13 @@ import Link from "next/link";
 import { EduContentStatus } from "@/components/admin/EduContentStatus";
 import { PageHeader } from "@/components/admin/AdminUi";
 import { requireAdmin } from "@/lib/admin/dal";
+import { lessonContentKey } from "@/lib/edu/content";
 import {
   curriculumStats,
   getCurriculum,
   type LessonStatus,
 } from "@/lib/edu/curriculum";
+import { getEduContentMap } from "@/lib/edu/store";
 
 export const metadata: Metadata = { title: "Edu" };
 
@@ -27,6 +29,12 @@ export default async function AdminEduPage({
 
   const schools = getCurriculum();
   const stats = curriculumStats(schools);
+  let contentMap: Awaited<ReturnType<typeof getEduContentMap>> = {};
+  try {
+    contentMap = await getEduContentMap();
+  } catch (error) {
+    console.error("AdminEduPage content map", error);
+  }
   const rows = schools.flatMap((school) =>
     school.modules.flatMap((module) =>
       module.lessons.map((lesson) => ({ school, module, lesson })),
@@ -144,9 +152,22 @@ export default async function AdminEduPage({
                 </td>
                 <td className="px-4 py-3 align-top">
                   <EduContentStatus
-                    schoolSlug={row.school.slug}
-                    moduleSlug={row.module.slug}
-                    lessonSlug={row.lesson.slug}
+                    ready={(() => {
+                      const item =
+                        contentMap[
+                          lessonContentKey(
+                            row.school.slug,
+                            row.module.slug,
+                            row.lesson.slug,
+                          )
+                        ];
+                      if (!item) return false;
+                      return (
+                        item.videoUrl.trim().length > 0 ||
+                        item.description.trim().length > 0 ||
+                        item.downloads.length > 0
+                      );
+                    })()}
                   />
                 </td>
                 <td className="px-4 py-3 align-top">
