@@ -84,6 +84,16 @@ export function EduLessonEditor({
     formData.set("key", key);
     formData.set("videoUrl", content.videoUrl);
     formData.set("description", content.description);
+    formData.set("titleOverride", content.titleOverride);
+    formData.set("coverImageUrl", content.coverImageUrl);
+    formData.set(
+      "publishedOverride",
+      content.publishedOverride === null
+        ? "inherit"
+        : content.publishedOverride
+          ? "true"
+          : "false",
+    );
     formData.set("downloads", JSON.stringify(content.downloads));
 
     startTransition(async () => {
@@ -172,6 +182,53 @@ export function EduLessonEditor({
 
       <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
         <div className="space-y-5 rounded-2xl border border-white/10 bg-[#081a2e] p-5 md:p-6">
+          <label className={labelClass}>
+            Nome da aula (opcional)
+            <input
+              value={content.titleOverride}
+              onChange={(event) =>
+                setContent({ ...content, titleOverride: event.target.value })
+              }
+              placeholder={lessonTitle}
+              className={fieldClass}
+            />
+          </label>
+          <label className={labelClass}>
+            URL da capa (opcional)
+            <input
+              value={content.coverImageUrl}
+              onChange={(event) =>
+                setContent({ ...content, coverImageUrl: event.target.value })
+              }
+              placeholder="https://... ou /images/..."
+              className={fieldClass}
+            />
+          </label>
+          <label className={labelClass}>
+            Publicação para membros
+            <select
+              value={
+                content.publishedOverride === null
+                  ? "inherit"
+                  : content.publishedOverride
+                    ? "true"
+                    : "false"
+              }
+              onChange={(event) => {
+                const value = event.target.value;
+                setContent({
+                  ...content,
+                  publishedOverride:
+                    value === "inherit" ? null : value === "true",
+                });
+              }}
+              className={fieldClass}
+            >
+              <option value="inherit">Seguir planilha (padrão)</option>
+              <option value="true">Publicada / liberada</option>
+              <option value="false">Oculta</option>
+            </select>
+          </label>
           <label className={labelClass}>
             Link do vídeo (YouTube, Vimeo ou outro)
             <input

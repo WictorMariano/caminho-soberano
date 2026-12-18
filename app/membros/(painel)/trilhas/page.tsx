@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-import { trails } from "@/lib/membros/catalog";
+import { listTrails } from "@/lib/membros/trails-store";
 
 export const metadata: Metadata = { title: "Trilhas" };
 
-export default function MembrosTrilhasPage() {
+export default async function MembrosTrilhasPage() {
+  const trails = await listTrails();
+
   return (
     <div className="space-y-8">
       <header>

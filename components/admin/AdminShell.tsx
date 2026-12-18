@@ -36,6 +36,9 @@ export function AdminShell({
         </div>
         <div className="mt-auto hidden space-y-3 border-t border-white/10 pt-5 lg:block">
           <p className="truncate text-xs text-slate-400" title={email}>{email}</p>
+          <Link href="/admin/conta" className="flex items-center gap-2 text-xs text-slate-400 hover:text-accent">
+            Trocar senha
+          </Link>
           <Link href="/" className="flex items-center gap-2 text-xs text-slate-400 hover:text-accent">
             <ExternalLink size={14} /> Ver o site
           </Link>

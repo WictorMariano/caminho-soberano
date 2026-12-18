@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { EduContentStatus } from "@/components/admin/EduContentStatus";
+import { EduSchoolMetaForm } from "@/components/admin/EduSchoolMetaForm";
 import { PageHeader } from "@/components/admin/AdminUi";
 import { requireAdmin } from "@/lib/admin/dal";
 import { lessonContentKey } from "@/lib/edu/content";
@@ -10,7 +11,7 @@ import {
   getCurriculum,
   type LessonStatus,
 } from "@/lib/edu/curriculum";
-import { getEduContentMap } from "@/lib/edu/store";
+import { getAllEduSchoolMeta, getEduContentMap } from "@/lib/edu/store";
 
 export const metadata: Metadata = { title: "Edu" };
 
@@ -30,8 +31,12 @@ export default async function AdminEduPage({
   const schools = getCurriculum();
   const stats = curriculumStats(schools);
   let contentMap: Awaited<ReturnType<typeof getEduContentMap>> = {};
+  let schoolMeta: Awaited<ReturnType<typeof getAllEduSchoolMeta>> = {};
   try {
-    contentMap = await getEduContentMap();
+    [contentMap, schoolMeta] = await Promise.all([
+      getEduContentMap(),
+      getAllEduSchoolMeta(),
+    ]);
   } catch (error) {
     console.error("AdminEduPage content map", error);
   }
@@ -57,6 +62,23 @@ export default async function AdminEduPage({
         title="Edu"
         description="Gerencie o conteúdo das aulas: cole o link do YouTube ou Vimeo, escreva a descrição e anexe materiais. Sem precisar de programação."
       />
+
+      <section className="space-y-3">
+        <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-slate-400">
+          Capas e nomes das escolas
+        </h2>
+        <div className="grid gap-4 xl:grid-cols-2">
+          {schools.map((school) => (
+            <EduSchoolMetaForm
+              key={school.slug}
+              schoolSlug={school.slug}
+              defaultTitle={school.title}
+              defaultSummary={school.summary}
+              initialMeta={schoolMeta[school.slug] ?? null}
+            />
+          ))}
+        </div>
+      </section>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Stat label="Conteúdos" value={stats.lessons} />
@@ -165,7 +187,10 @@ export default async function AdminEduPage({
                       return (
                         item.videoUrl.trim().length > 0 ||
                         item.description.trim().length > 0 ||
-                        item.downloads.length > 0
+                        item.downloads.length > 0 ||
+                        item.titleOverride.trim().length > 0 ||
+                        item.coverImageUrl.trim().length > 0 ||
+                        item.publishedOverride !== null
                       );
                     })()}
                   />

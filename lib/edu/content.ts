@@ -14,6 +14,10 @@ export type EduLessonContent = {
   videoUrl: string;
   description: string;
   downloads: EduLessonDownload[];
+  titleOverride: string;
+  coverImageUrl: string;
+  /** null = usar status da planilha */
+  publishedOverride: boolean | null;
   updatedAt: string;
 };
 
@@ -33,6 +37,9 @@ export function emptyLessonContent(key: string): EduLessonContent {
     videoUrl: "",
     description: "",
     downloads: [],
+    titleOverride: "",
+    coverImageUrl: "",
+    publishedOverride: null,
     updatedAt: new Date().toISOString(),
   };
 }
@@ -66,6 +73,14 @@ export function parseEduContentMap(raw: string | null): EduContentMap {
                 url: d.url,
               }))
           : [],
+        titleOverride:
+          typeof item.titleOverride === "string" ? item.titleOverride : "",
+        coverImageUrl:
+          typeof item.coverImageUrl === "string" ? item.coverImageUrl : "",
+        publishedOverride:
+          typeof item.publishedOverride === "boolean"
+            ? item.publishedOverride
+            : null,
         updatedAt:
           typeof item.updatedAt === "string"
             ? item.updatedAt

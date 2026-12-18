@@ -22,7 +22,7 @@ import {
   evolutionBadges,
   type EvolutionBadge,
 } from "@/lib/membros/ecosystem";
-import { trails } from "@/lib/membros/catalog";
+import type { Trail } from "@/lib/membros/catalog";
 import { courses, getBadge } from "@/lib/platform/demo";
 import { BadgeIcon } from "@/components/platform/BadgeIcon";
 
@@ -52,7 +52,13 @@ const toneStyles: Record<
   },
 };
 
-export function MemberDashboard({ name }: { name: string }) {
+export function MemberDashboard({
+  name,
+  trails = [],
+}: {
+  name: string;
+  trails?: Trail[];
+}) {
   const metrics = demoDashboardMetrics;
   const xpPercent = Math.min(
     100,

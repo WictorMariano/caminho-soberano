@@ -50,3 +50,39 @@ export async function logout() {
   }
   redirect("/admin/login");
 }
+
+export type AccountState = { error: string | null; message: string | null };
+
+export async function atualizarSenhaAdmin(
+  _prev: AccountState,
+  formData: FormData,
+): Promise<AccountState> {
+  const current = String(formData.get("currentPassword") ?? "");
+  const next = String(formData.get("newPassword") ?? "");
+  const confirm = String(formData.get("confirmPassword") ?? "");
+  if (next.length < 8) {
+    return {
+      error: "A nova senha precisa ter pelo menos 8 caracteres.",
+      message: null,
+    };
+  }
+  if (next !== confirm) {
+    return { error: "As senhas não coincidem.", message: null };
+  }
+  try {
+    await auth.api.changePassword({
+      body: {
+        currentPassword: current,
+        newPassword: next,
+        revokeOtherSessions: true,
+      },
+      headers: await headers(),
+    });
+  } catch {
+    return {
+      error: "Não foi possível alterar a senha. Confira a senha atual.",
+      message: null,
+    };
+  }
+  return { error: null, message: "Senha atualizada." };
+}

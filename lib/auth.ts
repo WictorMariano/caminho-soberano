@@ -4,6 +4,7 @@ import { nextCookies } from "better-auth/next-js";
 import { eq } from "drizzle-orm";
 import { Resend } from "resend";
 
+import { isBootstrapAdminEmail } from "@/lib/auth-admins";
 import { getDb } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
 
@@ -12,12 +13,6 @@ const appUrl =
   process.env.APP_URL ||
   process.env.NEXT_PUBLIC_APP_URL ||
   "http://localhost:3000";
-
-const bootstrapAdminEmail = (
-  process.env.ADMIN_BOOTSTRAP_EMAIL || "marianowictor@gmail.com"
-)
-  .trim()
-  .toLowerCase();
 
 const hasResend = Boolean(process.env.RESEND_API_KEY);
 
@@ -92,7 +87,7 @@ export const auth = betterAuth({
               .set({ emailVerified: true, updatedAt: new Date() })
               .where(eq(schema.user.id, created.id));
           }
-          if (created.email.toLowerCase() !== bootstrapAdminEmail) return;
+          if (!isBootstrapAdminEmail(created.email)) return;
           await db
             .insert(schema.admin)
             .values({
@@ -123,7 +118,7 @@ export async function isAdminUser(userId: string, email: string) {
     .where(eq(schema.admin.userId, userId))
     .limit(1);
   if (row[0]) return true;
-  if (email.toLowerCase() === bootstrapAdminEmail) {
+  if (isBootstrapAdminEmail(email)) {
     await db
       .insert(schema.admin)
       .values({ userId, email: email.toLowerCase() })

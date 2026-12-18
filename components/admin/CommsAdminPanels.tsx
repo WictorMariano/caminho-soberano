@@ -1,46 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { Megaphone, BellRing, Plus, Trash2 } from "lucide-react";
 
 import {
-  ANNOUNCEMENTS_STORAGE_KEY,
-  NOTICES_STORAGE_KEY,
-  defaultAnnouncements,
-  defaultNotices,
-  parseAnnouncements,
-  parseNotices,
-  type MemberAnnouncement,
-  type MemberNotice,
-} from "@/lib/membros/comms";
+  saveAnnouncementsAction,
+  saveNoticesAction,
+  type CommsSaveState,
+} from "@/app/admin/comms-actions";
+import type { MemberAnnouncement, MemberNotice } from "@/lib/membros/comms";
 
-export function AnnouncementsAdminPanel() {
-  const [items, setItems] = useState<MemberAnnouncement[]>(defaultAnnouncements);
-  const [saved, setSaved] = useState(false);
+const initialSave: CommsSaveState = { error: null, message: null };
 
-  useEffect(() => {
-    setItems(
-      parseAnnouncements(window.localStorage.getItem(ANNOUNCEMENTS_STORAGE_KEY)),
-    );
-  }, []);
-
-  function persist(next: MemberAnnouncement[]) {
-    setItems(next);
-    window.localStorage.setItem(ANNOUNCEMENTS_STORAGE_KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event("cs-announcements-updated"));
-    setSaved(true);
-    window.setTimeout(() => setSaved(false), 1600);
-  }
+export function AnnouncementsAdminPanel({
+  initialItems,
+}: {
+  initialItems: MemberAnnouncement[];
+}) {
+  const [items, setItems] = useState(initialItems);
+  const [state, action, pending] = useActionState(
+    saveAnnouncementsAction,
+    initialSave,
+  );
 
   function update(id: string, patch: Partial<MemberAnnouncement>) {
-    persist(items.map((item) => (item.id === id ? { ...item, ...patch } : item)));
+    setItems((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, ...patch } : item)),
+    );
   }
 
   function addItem() {
-    const id = `anuncio-${Date.now()}`;
-    persist([
+    setItems((prev) => [
       {
-        id,
+        id: `anuncio-${Date.now()}`,
         title: "Novo anúncio",
         text: "Escreva o texto do banner para os membros.",
         ctaLabel: "Saiba mais",
@@ -48,12 +40,12 @@ export function AnnouncementsAdminPanel() {
         image: "/images/gallery/gallery-12.jpg",
         active: true,
       },
-      ...items,
+      ...prev,
     ]);
   }
 
   function removeItem(id: string) {
-    persist(items.filter((item) => item.id !== id));
+    setItems((prev) => prev.filter((item) => item.id !== id));
   }
 
   return (
@@ -70,11 +62,7 @@ export function AnnouncementsAdminPanel() {
           <Plus size={16} /> Novo banner
         </button>
       </div>
-      {saved ? (
-        <p className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-200">
-          Anúncios salvos neste navegador (demo).
-        </p>
-      ) : null}
+
       <ul className="space-y-4">
         {items.map((item) => (
           <li
@@ -114,7 +102,7 @@ export function AnnouncementsAdminPanel() {
                 onChange={(value) => update(item.id, { title: value })}
               />
               <Field
-                label="Imagem (caminho)"
+                label="Imagem (caminho ou URL)"
                 value={item.image}
                 onChange={(value) => update(item.id, { image: value })}
               />
@@ -133,7 +121,9 @@ export function AnnouncementsAdminPanel() {
               Texto
               <textarea
                 value={item.text}
-                onChange={(event) => update(item.id, { text: event.target.value })}
+                onChange={(event) =>
+                  update(item.id, { text: event.target.value })
+                }
                 rows={3}
                 className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#061222] px-3 py-2.5 text-sm text-white outline-none focus:border-accent"
               />
@@ -141,33 +131,49 @@ export function AnnouncementsAdminPanel() {
           </li>
         ))}
       </ul>
+
+      <form action={action}>
+        <input type="hidden" name="items" value={JSON.stringify(items)} />
+        {state.error ? (
+          <p className="mb-3 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-2 text-sm text-rose-100">
+            {state.error}
+          </p>
+        ) : null}
+        {state.message ? (
+          <p className="mb-3 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-100">
+            {state.message}
+          </p>
+        ) : null}
+        <button
+          type="submit"
+          disabled={pending}
+          className="rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-accent-ink disabled:opacity-70"
+        >
+          {pending ? "Salvando..." : "Salvar anúncios"}
+        </button>
+      </form>
     </div>
   );
 }
 
-export function NoticesAdminPanel() {
-  const [items, setItems] = useState<MemberNotice[]>(defaultNotices);
+export function NoticesAdminPanel({
+  initialItems,
+}: {
+  initialItems: MemberNotice[];
+}) {
+  const [items, setItems] = useState(initialItems);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  const [saved, setSaved] = useState(false);
-
-  useEffect(() => {
-    setItems(parseNotices(window.localStorage.getItem(NOTICES_STORAGE_KEY)));
-  }, []);
-
-  function persist(next: MemberNotice[]) {
-    setItems(next);
-    window.localStorage.setItem(NOTICES_STORAGE_KEY, JSON.stringify(next));
-    window.dispatchEvent(new Event("cs-notices-updated"));
-    setSaved(true);
-    window.setTimeout(() => setSaved(false), 1600);
-  }
+  const [state, action, pending] = useActionState(
+    saveNoticesAction,
+    initialSave,
+  );
 
   function sendNotice() {
     const cleanTitle = title.trim();
     const cleanBody = body.trim();
     if (cleanTitle.length < 2 || cleanBody.length < 2) return;
-    persist([
+    setItems((prev) => [
       {
         id: `aviso-${Date.now()}`,
         title: cleanTitle,
@@ -175,14 +181,14 @@ export function NoticesAdminPanel() {
         createdAt: new Date().toISOString(),
         read: false,
       },
-      ...items,
+      ...prev,
     ]);
     setTitle("");
     setBody("");
   }
 
   function removeNotice(id: string) {
-    persist(items.filter((item) => item.id !== id));
+    setItems((prev) => prev.filter((item) => item.id !== id));
   }
 
   return (
@@ -192,7 +198,7 @@ export function NoticesAdminPanel() {
           <BellRing size={16} /> Novo aviso rápido
         </p>
         <p className="mt-2 text-sm text-slate-400">
-          Aparece no sininho da área de membros, no estilo Instagram.
+          Aparece no sininho da área de membros.
         </p>
         <div className="mt-4 grid gap-3">
           <Field label="Título" value={title} onChange={setTitle} />
@@ -209,16 +215,11 @@ export function NoticesAdminPanel() {
           <button
             type="button"
             onClick={sendNotice}
-            className="inline-flex w-fit items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-bold text-accent-ink"
+            className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 text-sm font-semibold text-white hover:border-accent/40"
           >
-            Enviar aviso
+            Adicionar à lista
           </button>
         </div>
-        {saved ? (
-          <p className="mt-3 text-sm text-emerald-200">
-            Aviso enviado neste navegador (demo).
-          </p>
-        ) : null}
       </div>
 
       <ul className="space-y-3">
@@ -245,6 +246,27 @@ export function NoticesAdminPanel() {
           </li>
         ))}
       </ul>
+
+      <form action={action}>
+        <input type="hidden" name="items" value={JSON.stringify(items)} />
+        {state.error ? (
+          <p className="mb-3 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-2 text-sm text-rose-100">
+            {state.error}
+          </p>
+        ) : null}
+        {state.message ? (
+          <p className="mb-3 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-100">
+            {state.message}
+          </p>
+        ) : null}
+        <button
+          type="submit"
+          disabled={pending}
+          className="rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-accent-ink disabled:opacity-70"
+        >
+          {pending ? "Salvando..." : "Salvar avisos"}
+        </button>
+      </form>
     </div>
   );
 }

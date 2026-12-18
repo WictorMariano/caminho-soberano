@@ -3,20 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Award,
   BellRing,
-  BookOpen,
-  FileText,
+  GraduationCap,
+  KeyRound,
   LayoutDashboard,
   ListChecks,
   Megaphone,
   MessageCircle,
-  Users,
+  Route,
   UserRound,
-  GraduationCap,
-  Flag,
-  HelpCircle,
-  Layers,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -27,27 +22,25 @@ const groups = [
     links: [{ href: "/admin", label: "Dashboard", icon: LayoutDashboard }],
   },
   {
-    label: "Leads e listas",
+    label: "Conteúdo",
     links: [
-      { href: "/admin/listas", label: "Listas", icon: Layers },
-      { href: "/admin/leads", label: "Leads", icon: Users },
-      { href: "/admin/paginas", label: "Páginas de captura", icon: FileText },
+      { href: "/admin/edu", label: "Edu", icon: GraduationCap },
+      { href: "/admin/trilhas", label: "Trilhas", icon: Route },
+      { href: "/admin/anuncios", label: "Anúncios", icon: Megaphone },
+      { href: "/admin/avisos", label: "Avisos", icon: BellRing },
+    ],
+  },
+  {
+    label: "Pessoas",
+    links: [
       { href: "/admin/membros", label: "Membros", icon: UserRound },
       { href: "/admin/lista-de-espera", label: "Lista de espera", icon: ListChecks },
       { href: "/admin/grupo-whatsapp", label: "Grupo WhatsApp", icon: MessageCircle },
     ],
   },
   {
-    label: "Área de membros",
-    links: [
-      { href: "/admin/edu", label: "Edu", icon: GraduationCap },
-      { href: "/admin/anuncios", label: "Anúncios", icon: Megaphone },
-      { href: "/admin/avisos", label: "Avisos", icon: BellRing },
-      { href: "/admin/desafios", label: "Desafios", icon: Flag },
-      { href: "/admin/quizzes", label: "Quizzes", icon: HelpCircle },
-      { href: "/admin/insignias", label: "Insígnias", icon: Award },
-      { href: "/admin/materiais", label: "Materiais", icon: BookOpen },
-    ],
+    label: "Conta",
+    links: [{ href: "/admin/conta", label: "Senha e conta", icon: KeyRound }],
   },
 ] as const;
 

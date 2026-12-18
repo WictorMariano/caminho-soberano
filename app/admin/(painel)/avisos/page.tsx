@@ -3,11 +3,14 @@ import type { Metadata } from "next";
 import { NoticesAdminPanel } from "@/components/admin/CommsAdminPanels";
 import { PageHeader } from "@/components/admin/AdminUi";
 import { requireAdmin } from "@/lib/admin/dal";
+import { listNotices, seedCommsIfEmpty } from "@/lib/membros/comms-store";
 
 export const metadata: Metadata = { title: "Avisos" };
 
 export default async function AdminAvisosPage() {
-  await requireAdmin();
+  const session = await requireAdmin();
+  await seedCommsIfEmpty(session.userId);
+  const items = await listNotices();
 
   return (
     <div className="space-y-8">
@@ -15,7 +18,7 @@ export default async function AdminAvisosPage() {
         title="Avisos rápidos"
         description="Mensagens curtas que chegam no sininho da área de membros — como notificações do Instagram."
       />
-      <NoticesAdminPanel />
+      <NoticesAdminPanel initialItems={items} />
     </div>
   );
 }

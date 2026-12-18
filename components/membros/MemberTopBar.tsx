@@ -3,8 +3,15 @@ import Link from "next/link";
 
 import { MemberAvatar } from "@/components/membros/MemberAvatar";
 import { MemberNotificationsBell } from "@/components/membros/MemberNotificationsBell";
+import type { MemberNotice } from "@/lib/membros/comms";
 
-export function MemberTopBar({ name }: { name: string }) {
+export function MemberTopBar({
+  name,
+  notices = [],
+}: {
+  name: string;
+  notices?: MemberNotice[];
+}) {
   return (
     <header
       className="sticky top-0 z-40 border-b border-white/10 bg-[#07182a]/92 backdrop-blur-xl lg:hidden"
@@ -24,7 +31,7 @@ export function MemberTopBar({ name }: { name: string }) {
           </span>
         </Link>
         <div className="flex items-center gap-1.5">
-          <MemberNotificationsBell />
+          <MemberNotificationsBell initialNotices={notices} />
           <Link
             href="/membros/perfil"
             aria-label="Abrir perfil"

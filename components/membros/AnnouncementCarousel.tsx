@@ -12,14 +12,22 @@ import {
   type MemberAnnouncement,
 } from "@/lib/membros/comms";
 
-export function AnnouncementCarousel() {
+export function AnnouncementCarousel({
+  initialItems,
+}: {
+  initialItems?: MemberAnnouncement[];
+}) {
   const [items, setItems] = useState<MemberAnnouncement[]>(
-    defaultAnnouncements.filter((item) => item.active),
+    (initialItems ?? defaultAnnouncements).filter((item) => item.active),
   );
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
+    if (initialItems) {
+      setItems(initialItems.filter((item) => item.active));
+      return;
+    }
     const sync = () => {
       const next = parseAnnouncements(
         window.localStorage.getItem(ANNOUNCEMENTS_STORAGE_KEY),
@@ -34,7 +42,7 @@ export function AnnouncementCarousel() {
       window.removeEventListener("storage", sync);
       window.removeEventListener("cs-announcements-updated", sync);
     };
-  }, []);
+  }, [initialItems]);
 
   useEffect(() => {
     if (paused || items.length < 2) return;

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { CoursePoster } from "@/components/membros/CoursePoster";
-import { getTrail } from "@/lib/membros/catalog";
 import { courses } from "@/lib/platform/demo";
+import { getTrailBySlug } from "@/lib/membros/trails-store";
 
 export const metadata: Metadata = { title: "Trilha" };
 
@@ -15,7 +15,7 @@ export default async function MembrosTrilhaPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const trail = getTrail(slug);
+  const trail = await getTrailBySlug(slug);
   if (!trail) notFound();
 
   const trailCourses = courses.filter((c) => trail.courseIds.includes(c.id));

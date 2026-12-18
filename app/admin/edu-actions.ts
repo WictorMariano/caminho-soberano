@@ -7,11 +7,21 @@ import {
   type EduLessonContent,
   type EduLessonDownload,
 } from "@/lib/edu/content";
-import { getEduLessonContent, upsertEduLessonContent } from "@/lib/edu/store";
+import {
+  getEduLessonContent,
+  getEduSchoolMeta,
+  upsertEduLessonContent,
+  upsertEduSchoolMeta,
+} from "@/lib/edu/store";
 
 export type EduSaveState = {
   error: string | null;
   content: EduLessonContent | null;
+};
+
+export type SchoolMetaState = {
+  error: string | null;
+  message: string | null;
 };
 
 export async function loadEduLessonContentAction(
@@ -35,6 +45,9 @@ export async function saveEduLessonContentAction(
   const key = String(formData.get("key") ?? "").trim();
   const videoUrl = String(formData.get("videoUrl") ?? "").trim();
   const description = String(formData.get("description") ?? "");
+  const titleOverride = String(formData.get("titleOverride") ?? "").trim();
+  const coverImageUrl = String(formData.get("coverImageUrl") ?? "").trim();
+  const publishedRaw = String(formData.get("publishedOverride") ?? "inherit");
   const downloadsRaw = String(formData.get("downloads") ?? "[]");
 
   if (!key) return { error: "Aula inválida.", content: null };
@@ -77,6 +90,9 @@ export async function saveEduLessonContentAction(
     }
   }
 
+  const publishedOverride =
+    publishedRaw === "true" ? true : publishedRaw === "false" ? false : null;
+
   try {
     const content = await upsertEduLessonContent(
       {
@@ -84,6 +100,9 @@ export async function saveEduLessonContentAction(
         videoUrl,
         description,
         downloads,
+        titleOverride,
+        coverImageUrl,
+        publishedOverride,
         updatedAt: new Date().toISOString(),
       },
       session.userId,
@@ -94,5 +113,39 @@ export async function saveEduLessonContentAction(
       error: "Não foi possível salvar no banco. Tente de novo.",
       content: null,
     };
+  }
+}
+
+export async function saveEduSchoolMetaAction(
+  _prev: SchoolMetaState,
+  formData: FormData,
+): Promise<SchoolMetaState> {
+  const session = await requireAdmin();
+  const schoolSlug = String(formData.get("schoolSlug") ?? "").trim();
+  if (!schoolSlug) return { error: "Escola inválida.", message: null };
+  const freeRaw = String(formData.get("free") ?? "inherit");
+  try {
+    await upsertEduSchoolMeta(
+      {
+        schoolSlug,
+        title: String(formData.get("title") ?? "").trim() || null,
+        summary: String(formData.get("summary") ?? "").trim() || null,
+        coverImageUrl: String(formData.get("coverImageUrl") ?? "").trim(),
+        free: freeRaw === "true" ? true : freeRaw === "false" ? false : null,
+      },
+      session.userId,
+    );
+    return { error: null, message: "Escola atualizada." };
+  } catch {
+    return { error: "Não foi possível salvar a escola.", message: null };
+  }
+}
+
+export async function loadEduSchoolMetaAction(schoolSlug: string) {
+  await requireAdmin();
+  try {
+    return await getEduSchoolMeta(schoolSlug);
+  } catch {
+    return null;
   }
 }

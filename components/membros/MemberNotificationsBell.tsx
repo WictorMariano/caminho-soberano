@@ -11,15 +11,25 @@ import {
   type MemberNotice,
 } from "@/lib/membros/comms";
 
-export function MemberNotificationsBell() {
+export function MemberNotificationsBell({
+  initialNotices,
+}: {
+  initialNotices?: MemberNotice[];
+}) {
   const [open, setOpen] = useState(false);
-  const [notices, setNotices] = useState<MemberNotice[]>(defaultNotices);
+  const [notices, setNotices] = useState<MemberNotice[]>(
+    initialNotices ?? defaultNotices,
+  );
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
 
   const unread = notices.filter((notice) => !notice.read).length;
 
   useEffect(() => {
+    if (initialNotices) {
+      setNotices(initialNotices);
+      return;
+    }
     const sync = () => {
       setNotices(
         parseNotices(window.localStorage.getItem(NOTICES_STORAGE_KEY)),
@@ -32,7 +42,7 @@ export function MemberNotificationsBell() {
       window.removeEventListener("storage", sync);
       window.removeEventListener("cs-notices-updated", sync);
     };
-  }, []);
+  }, [initialNotices]);
 
   useEffect(() => {
     if (!open) return;
